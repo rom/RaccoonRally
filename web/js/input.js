@@ -9,6 +9,7 @@ const PAD = { jump: [0], attack: [2], special: [1], interact: [3], pause: [9], u
 class Input {
   constructor() {
     this.keys = new Set();
+    this.tapped = new Set(); // keys pressed since the last poll (survives a same-frame keyup)
     this.prev = {};
     this.cur = {};
     this.touch = {};
@@ -26,6 +27,7 @@ class Input {
       this.lastDevice = 'keyboard';
       if (this.isGameKey(e.code) && !(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) e.preventDefault();
       this.keys.add(e.code);
+      if (!e.repeat) this.tapped.add(e.code);
       this.anyKey = true;
       for (const l of this.listeners) l(e);
     }, true);
@@ -71,7 +73,7 @@ class Input {
     try { pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; } catch (e) { pads = []; }
     let gx = 0, gy = 0;
     for (const a of ACTIONS) {
-      let d = k[a].some((c) => this.keys.has(c)) || !!this.touch[a];
+      let d = k[a].some((c) => this.keys.has(c) || this.tapped.has(c)) || !!this.touch[a];
       for (const p of pads) {
         if (PAD[a] && PAD[a].some((i) => p.buttons[i] && p.buttons[i].pressed)) { d = true; this.lastDevice = 'gamepad'; }
       }
@@ -91,6 +93,8 @@ class Input {
     this.axisY = (cur.down ? 1 : 0) - (cur.up ? 1 : 0);
     if (Math.abs(sy) > 0.15) this.axisY = sy; else if (Math.abs(gy) > 0.3) this.axisY = gy;
     this.cur = cur;
+    // a tap that was already released counts as pressed for exactly one poll
+    if (this.tapped.size) { for (const a of ACTIONS) if (cur[a] && this.prev[a] && k[a].some((c) => this.tapped.has(c))) this.prev[a] = false; this.tapped.clear(); }
     this.anyPressed = this.anyKey || ACTIONS.some((a) => cur[a] && !this.prev[a]);
     this.anyKey = false;
   }

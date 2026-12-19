@@ -83,7 +83,8 @@ export class SceneFPV {
         if (this.segs.length > 12 && r() < 0.42) {
           const side = r() < 0.5 ? -1 : 1;
           const kind = r.pick(this.theme.side);
-          s.sprites.push({ kind, x: side * (1.35 + r() * 1.6), v: r.int(0, 7), flip: side > 0 });
+          const far = kind === 'house' || kind === 'building' || kind === 'bus' ? 2.4 : 1.35;
+          s.sprites.push({ kind, x: side * (far + r() * 1.4), v: r.int(0, 7), flip: side > 0 });
         }
         this.segs.push(s);
       }
@@ -136,7 +137,7 @@ export class SceneFPV {
     this.px += steer * dt * this.steerK * (0.4 + sp * 0.8);
     this.px -= s0.curve * sp * sp * dt * 0.42;
     if (this.V.wobble) this.px += Math.sin(this.t * 7) * dt * 0.06 * sp;
-    this.px = clamp(this.px, -2.2, 2.2);
+    this.px = clamp(this.px, -1.7, 1.7);
     this.steer = lerp(this.steer || 0, steer, Math.min(1, dt * 8));
     // hop (on foot)
     if (foot && inp.pressed('jump') && this.jumpY === 0) { this.jumpV = 900; audio.sfx('jump'); }
@@ -273,7 +274,7 @@ export class SceneFPV {
     for (let n = proj.length - 1; n >= 1; n--) {
       const { s, p1, clip } = proj[n];
       if (p1.scale <= 0) continue;
-      for (const sp of s.sprites) this.drawSpriteAt(ctx, sp, p1, clip, W, H);
+      if (n > 2) for (const sp of s.sprites) this.drawSpriteAt(ctx, sp, p1, clip, W, H);
       if (s.obs && !s.obs.hit && !s.obs.speed) this.drawObstacle(ctx, s.obs, p1, clip, W, H);
       if (s.food && !s.food.taken) { const fx = p1.x + p1.scale * s.food.x * ROADW * W / 2, fy = p1.y - p1.scale * 260 * H / 2 * 0.9; const sc = p1.scale * W * 2.4; if (sc > 0.08 && fy < clip) drawFood(ctx, s.food.kind, fx, fy + Math.sin(this.t * 4) * sc * 4, sc, this.t); }
       // moving traffic in this segment
@@ -342,7 +343,7 @@ export class SceneFPV {
     const w = spr.width / m.K * sc, h = spr.height / m.K * sc;
     const x = p.x + p.scale * sp.x * ROADW * W / 2;
     const y = p.y;
-    if (w < 2) return;
+    if (w < 2 || w > W * 1.1) return;
     const top = y - m.oy * sc;
     if (top >= clip) return;
     const visH = Math.min(h, clip - top);
@@ -459,11 +460,11 @@ export class SceneFPV {
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(W * 0.05, H * 0.8); ctx.quadraticCurveTo(W / 2, H * 0.68 + bob, W * 0.95, H * 0.8); ctx.lineTo(W * 0.95, H * 0.84); ctx.quadraticCurveTo(W / 2, H * 0.74 + bob, W * 0.05, H * 0.84); ctx.closePath(); ctx.fill(); ctx.stroke();
       // roof posts
       ctx.fillStyle = col; ctx.fillRect(0, 0, 26 * S, H * 0.8); ctx.fillRect(W - 26 * S, 0, 26 * S, H * 0.8);
-      ctx.fillRect(0, 0, W, 34 * S);
+      ctx.fillRect(0, 0, W, 16 * S);
       if (hood === 'icecream') {
-        ctx.fillStyle = '#fff'; for (let x = 0; x < W; x += 60 * S) { ctx.beginPath(); ctx.arc(x + 30 * S, 34 * S, 20 * S, 0, Math.PI); ctx.fill(); }
+        ctx.fillStyle = '#fff'; for (let x = 0; x < W; x += 60 * S) { ctx.beginPath(); ctx.arc(x + 30 * S, 16 * S, 14 * S, 0, Math.PI); ctx.fill(); }
         drawFood(ctx, 'icecream', W * 0.82, H * 0.72, 3.2 * S, this.t, false);
-      } else { ctx.fillStyle = '#4caf50'; ctx.fillRect(W * 0.3, 8 * S, W * 0.4, 18 * S); ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(16 * S)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SUNNY HILLS GOLF CLUB', W / 2, 23 * S); }
+      } else { ctx.fillStyle = '#4caf50'; ctx.fillRect(W * 0.7, H * 0.84, W * 0.22, 22 * S); ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(14 * S)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SUNNY HILLS GOLF CLUB', W * 0.81, H * 0.84 + 16 * S); }
       // dashboard speedo
       const sp = this.speed / this.maxSpeed;
       ctx.save(); ctx.translate(W * 0.16, H * 0.9);
@@ -476,7 +477,7 @@ export class SceneFPV {
 
   drawMirror(ctx, W, H) {
     const S = H / 720;
-    const mw = 300 * S, mh = 110 * S, mx = W / 2 - mw / 2, my = 20 * S;
+    const mw = 280 * S, mh = 100 * S, mx = W - mw - 30 * S, my = 110 * S;
     ctx.save();
     ctx.fillStyle = '#222'; rrect(ctx, mx - 8 * S, my - 8 * S, mw + 16 * S, mh + 16 * S, 20 * S); ctx.fill();
     ctx.beginPath(); rrect(ctx, mx, my, mw, mh, 14 * S); ctx.clip();
@@ -498,7 +499,7 @@ export class SceneFPV {
     else { ctx.strokeStyle = '#555'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, -110); ctx.lineTo(0, -160); ctx.lineTo(30, -150); ctx.stroke(); }
     ctx.restore();
     ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(16 * S)}px sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText(t('hud.mirror'), W / 2, my + mh + 26 * S);
+    ctx.fillText(t('hud.mirror'), mx + mw / 2, my + mh + 26 * S);
   }
 
   hud() {

@@ -197,11 +197,12 @@ class Track {
   constructor(eng, spec, key) {
     this.eng = eng;
     this.key = key;
-    const st = STYLES[spec.style] || STYLES.menu;
+    let st = STYLES[spec.style] || STYLES.menu;
     this.st = st;
     const r = rng(spec.seed || 1);
     this.r = r;
-    this.bpm = (spec.bpm || st.bpm) * (0.95 + r() * 0.1);
+    this.bpm = spec.exact && spec.bpm ? spec.bpm : (spec.bpm || st.bpm) * (0.95 + r() * 0.1);
+    if (spec.exact) this.st = st = { ...st, swing: 0 };
     this.step = 60 / this.bpm / 4;
     this.root = st.root + r.int(-2, 2);
     this.scale = st.scale;
@@ -218,6 +219,7 @@ class Track {
     this.out.connect(eng.musicGain);
     this.pos = 0;
     this.next = eng.ctx.currentTime + 0.1;
+    this.t0 = this.next; // song clock origin (beats land on t0 + n * 4 * step)
     this.timer = setInterval(() => this.pump(), 30);
     this.intensity = spec.intensity || 1;
   }

@@ -225,7 +225,7 @@ function pine(ctx, w, h, v) {
 
 function car(ctx, w, h, v, colOverride) {
   const cols = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#8e24aa', '#f5f5f5', '#ff7043', '#455a64'];
-  const col = colOverride || cols[v % cols.length];
+  const col = colOverride || cols[(((v | 0) % cols.length) + cols.length) % cols.length];
   const g = ctx.createLinearGradient(0, -h, 0, 0);
   g.addColorStop(0, shade(col, 0.25)); g.addColorStop(1, shade(col, -0.25));
   ctx.fillStyle = g;
