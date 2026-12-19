@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1430">
+<meta name="description" content="Raccoon Rally: sneaky raccoons, stolen snacks, gang fights and general chaos. 40 levels in 2D and first person.">
+<title>Raccoon Rally</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body class="theme-classic">
+<div id="stage">
+  <canvas id="game" aria-label="Raccoon Rally game view"></canvas>
+  <div id="hud" class="hidden" aria-live="polite"></div>
+  <div id="touch" class="hidden" aria-hidden="true">
+    <div id="stick"><div id="stick-knob"></div></div>
+    <div id="tbuttons">
+      <button type="button" data-act="interact" class="tb tb-y">E</button>
+      <button type="button" data-act="special" class="tb tb-x">K</button>
+      <button type="button" data-act="attack" class="tb tb-b">J</button>
+      <button type="button" data-act="jump" class="tb tb-a">&#x2191;</button>
+    </div>
+    <button type="button" id="tpause" data-act="pause" class="tb">II</button>
+  </div>
+  <div id="ui"></div>
+  <div id="toast" class="hidden" role="status"></div>
+  <div id="loading"><div class="spinner"></div><p>Raccoon Rally</p></div>
+</div>
+<noscript><p class="noscript">Raccoon Rally needs JavaScript. / Raccoon Rally behöver JavaScript.</p></noscript>
+</body>
+</html>

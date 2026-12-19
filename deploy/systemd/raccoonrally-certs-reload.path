@@ -1,0 +1,15 @@
+# Reloads Raccoon Rally when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:
+#   systemctl enable --now raccoonrally-certs-reload.path
+# (The server also notices changed certificate files by itself within 30
+# seconds; this unit makes the switch immediate.)
+[Unit]
+Description=Watch the Raccoon Rally TLS certificate for changes
+
+[Path]
+PathChanged=/etc/raccoonrally/tls/fullchain.pem
+PathChanged=/etc/raccoonrally/tls/privkey.pem
+Unit=raccoonrally-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

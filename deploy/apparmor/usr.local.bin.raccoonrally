@@ -1,0 +1,55 @@
+# AppArmor profile for the Raccoon Rally game server (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.raccoonrally /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.raccoonrally
+# (scripts/install.sh does this when AppArmor is enabled.)
+#
+# The server listens on TCP, reads its configuration and TLS key pair and
+# writes its score list. It never executes programs or connects out.
+abi <abi/3.0>,
+include <tunables/global>
+
+profile raccoonrally /usr/local/bin/raccoonrally flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  # binding ports < 1024 (dropped after binding); switching from root to
+  # -user; dropping capabilities
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) set=(hup, term, int, kill),
+
+  /usr/local/bin/raccoonrally mr,
+
+  /etc/raccoonrally/ r,
+  /etc/raccoonrally/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  /etc/ssl/** r,
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /etc/mime.types r,
+
+  owner /var/lib/raccoonrally/ rw,
+  owner /var/lib/raccoonrally/** rwk,
+  owner /var/lib/private/raccoonrally/ rw,
+  owner /var/lib/private/raccoonrally/** rwk,
+
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /** x,
+  deny ptrace,
+  deny mount,
+  deny umount,
+  deny pivot_root,
+  deny /proc/sys/kernel/** w,
+  deny @{HOME}/** rwx,
+}

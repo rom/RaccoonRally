@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the Raccoon Rally TLS certificate (SIGHUP)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload raccoonrally.service

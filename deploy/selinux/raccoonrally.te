@@ -1,0 +1,90 @@
+# SELinux policy module for the Raccoon Rally game server.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# One domain, raccoonrally_t: it may listen on its TCP port(s), read its
+# configuration and TLS key pair, and manage its state directory (scores).
+# It cannot execute programs, make outbound connections or read user data.
+policy_module(raccoonrally, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type raccoonrally_t;
+type raccoonrally_exec_t;
+init_daemon_domain(raccoonrally_t, raccoonrally_exec_t)
+
+type raccoonrally_etc_t;
+files_config_file(raccoonrally_etc_t)
+
+type raccoonrally_cert_t;
+files_type(raccoonrally_cert_t)
+
+# state: the score lists
+type raccoonrally_var_lib_t;
+files_type(raccoonrally_var_lib_t)
+
+# Ports the game listens on, besides http_port_t (80, 443, ...) and
+# http_cache_port_t (8080, ...), which are allowed as well:
+#   semanage port -a -t raccoonrally_port_t -p tcp 9090
+type raccoonrally_port_t;
+corenet_port(raccoonrally_port_t)
+
+type raccoonrally_unit_file_t;
+systemd_unit_file(raccoonrally_unit_file_t)
+
+########################################
+# Policy
+########################################
+
+# the (static) executable itself
+allow raccoonrally_t raccoonrally_exec_t:file { map read getattr };
+
+# the built-in sandbox: rlimits, no_new_privs, Landlock, seccomp, dropping
+# capabilities (capset), optional switch from root to -user
+allow raccoonrally_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow raccoonrally_t self:capability { net_bind_service setpcap setuid setgid };
+dontaudit raccoonrally_t self:capability { dac_override dac_read_search sys_admin sys_resource };
+allow raccoonrally_t self:fifo_file rw_fifo_file_perms;
+
+# network: listen only
+allow raccoonrally_t self:tcp_socket create_stream_socket_perms;
+allow raccoonrally_t self:unix_dgram_socket create_socket_perms;
+corenet_tcp_bind_generic_node(raccoonrally_t)
+allow raccoonrally_t raccoonrally_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(raccoonrally_t)
+corenet_tcp_bind_http_cache_port(raccoonrally_t)
+corenet_sendrecv_all_client_packets(raccoonrally_t)
+
+# configuration and TLS
+read_files_pattern(raccoonrally_t, raccoonrally_etc_t, raccoonrally_etc_t)
+list_dirs_pattern(raccoonrally_t, raccoonrally_etc_t, raccoonrally_etc_t)
+read_files_pattern(raccoonrally_t, raccoonrally_cert_t, raccoonrally_cert_t)
+read_lnk_files_pattern(raccoonrally_t, raccoonrally_cert_t, raccoonrally_cert_t)
+list_dirs_pattern(raccoonrally_t, raccoonrally_cert_t, raccoonrally_cert_t)
+
+# state (atomic writes: temporary file + rename)
+manage_files_pattern(raccoonrally_t, raccoonrally_var_lib_t, raccoonrally_var_lib_t)
+manage_dirs_pattern(raccoonrally_t, raccoonrally_var_lib_t, raccoonrally_var_lib_t)
+files_var_lib_filetrans(raccoonrally_t, raccoonrally_var_lib_t, { dir file })
+files_search_var_lib(raccoonrally_t)
+
+kernel_read_system_state(raccoonrally_t)
+kernel_read_kernel_sysctls(raccoonrally_t)
+dev_read_urand(raccoonrally_t)
+dev_read_rand(raccoonrally_t)
+dev_rw_null(raccoonrally_t)
+files_read_etc_files(raccoonrally_t)
+miscfiles_read_localization(raccoonrally_t)
+sysnet_read_config(raccoonrally_t)
+logging_send_syslog_msg(raccoonrally_t)
+fs_getattr_all_fs(raccoonrally_t)
+auth_read_passwd(raccoonrally_t)
+
+optional_policy(`
+	miscfiles_read_generic_certs(raccoonrally_t)
+')
+
+# Deliberately absent: execute permissions on any file (the server never
+# runs programs), name_connect on any port (no outbound connections), and
+# access to home directories.
