@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2a1446">
+  <meta name="description" content="Laser Cats: a quirky cat game. Chase laser dots, toys, wind-up mice and dogs, do tricks for humans and cause mischief across 40 levels.">
+  <meta name="color-scheme" content="dark light">
+  <title>Laser Cats</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-theme="classic">
+  <canvas id="game" aria-label="Laser Cats"></canvas>
+
+  <!-- in-game heads-up display -->
+  <div id="hud" hidden>
+    <div class="hud-left">
+      <div class="hud-level"><span id="hud-level"></span> <span id="hud-name" class="hud-dim"></span></div>
+      <ul id="hud-goals" class="goals"></ul>
+    </div>
+    <div class="hud-center">
+      <div id="hud-time" class="hud-time">0:00</div>
+      <div id="hud-boss" class="bossbar" hidden><span id="hud-bossname"></span><div class="bar"><i id="hud-bosshp"></i></div></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-score"><span id="hud-score">0</span></div>
+      <div id="hud-combo" class="hud-combo"></div>
+      <div class="hud-hearts" id="hud-hearts"></div>
+      <div class="hud-lives"><span data-i18n="hud.lives">Lives</span> <b id="hud-lives"></b></div>
+    </div>
+    <div class="hud-bottom">
+      <div class="stamina"><i id="hud-stamina"></i></div>
+    </div>
+    <button id="btn-pause" class="hud-btn" type="button" data-i18n-attr="aria-label:hud.pause;title:hud.pause">II</button>
+    <div id="hud-demo" class="demo-banner" hidden data-i18n="hud.demo">DEMO</div>
+    <div id="hud-fps" class="fps" hidden></div>
+  </div>
+
+  <!-- touch controls -->
+  <div id="touch" hidden>
+    <div class="stick sprinty"><div class="stick-knob"></div></div>
+    <div class="touch-buttons">
+      <button type="button" class="tb tb-pounce" data-touch="pounce"><span data-i18n="hud.pounce">Pounce</span></button>
+      <button type="button" class="tb tb-sprint" data-touch="sprint"><span data-i18n="hud.sprint">Sprint</span></button>
+      <button type="button" class="tb tb-trick" data-touch="trick"><span data-i18n="hud.trick">Trick</span></button>
+      <button type="button" class="tb tb-meow" data-touch="meow"><span data-i18n="hud.meow">Meow</span></button>
+    </div>
+  </div>
+
+  <!-- title -->
+  <section id="scr-title" class="screen" hidden>
+    <div class="title-wrap">
+      <h1 class="logo"><span class="logo-a">Laser</span> <span class="logo-b">Cats</span></h1>
+      <p class="tagline" data-i18n="app.tagline"></p>
+      <nav class="menu">
+        <button type="button" class="big" data-go="continue" id="btn-continue" hidden data-i18n="menu.continue">Continue</button>
+        <button type="button" class="big primary" data-go="play" data-i18n="menu.play">Play</button>
+        <button type="button" data-go="levels" data-i18n="menu.levels">Levels</button>
+        <button type="button" data-go="top" data-i18n="menu.top10">Top 10</button>
+        <button type="button" data-go="settings" data-i18n="menu.settings">Settings</button>
+        <button type="button" data-go="help" data-i18n="menu.help">Help</button>
+        <button type="button" data-go="film" data-i18n="menu.film">Watch the intro</button>
+        <button type="button" data-go="demo" data-i18n="menu.demo">Demo</button>
+        <button type="button" data-go="exit" id="btn-exit" hidden data-i18n="menu.exit">Exit</button>
+      </nav>
+      <div class="profile-card" id="profile-card"></div>
+      <p class="motd" id="motd" hidden></p>
+    </div>
+    <div class="lang-switch" id="lang-switch"></div>
+    <div class="version" id="version"></div>
+  </section>
+
+  <!-- cat & difficulty -->
+  <section id="scr-select" class="screen" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="select.title">Choose your cat</h2>
+      <div class="select-grid">
+        <div class="select-preview"><canvas id="cat-preview" width="420" height="420"></canvas><div id="cat-stats" class="cat-stats"></div></div>
+        <div class="select-options">
+          <div id="breeds" class="breeds"></div>
+          <label class="field"><span data-i18n="select.name">Cat name</span><input id="cat-name" maxlength="16" autocomplete="off" spellcheck="false"></label>
+          <div class="field"><span data-i18n="select.collar">Collar</span><div id="collars" class="swatches"></div></div>
+          <div class="field"><span data-i18n="select.hat">Hat</span><div id="hats" class="chips"></div></div>
+          <div class="field"><span data-i18n="select.difficulty">Difficulty</span><div id="diffs" class="chips"></div><p id="diff-desc" class="hint"></p></div>
+        </div>
+      </div>
+      <div class="row end">
+        <button type="button" data-back data-i18n="menu.back">Back</button>
+        <button type="button" class="primary" id="btn-start" data-i18n="menu.start">Start</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- levels -->
+  <section id="scr-levels" class="screen" hidden>
+    <div class="panel wide">
+      <h2><span data-i18n="levels.title">Levels</span> <small id="levels-stars"></small></h2>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="row end"><button type="button" data-back data-i18n="menu.back">Back</button></div>
+    </div>
+  </section>
+
+  <!-- top 10 -->
+  <section id="scr-top" class="screen" hidden>
+    <div class="panel">
+      <h2 data-i18n="top.title">Top 10</h2>
+      <div id="top-tabs" class="chips tabs"></div>
+      <table class="top">
+        <thead><tr><th data-i18n="top.rank">#</th><th data-i18n="top.name">Name</th><th data-i18n="top.score">Score</th><th data-i18n="top.diff">Difficulty</th><th data-i18n="top.date">Date</th></tr></thead>
+        <tbody id="top-body"></tbody>
+      </table>
+      <p id="top-note" class="hint"></p>
+      <div class="row end"><button type="button" data-back data-i18n="menu.back">Back</button></div>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section id="scr-settings" class="screen" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="settings.title">Settings</h2>
+      <div id="set-tabs" class="chips tabs"></div>
+      <div id="set-body" class="settings"></div>
+      <div class="row end">
+        <button type="button" id="btn-reset" data-i18n="settings.reset">Reset</button>
+        <button type="button" class="primary" data-back data-i18n="menu.back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- help -->
+  <section id="scr-help" class="screen" hidden>
+    <div class="panel wide help">
+      <h2 data-i18n="help.title">How to play</h2>
+      <div id="help-body" class="help-body"></div>
+      <div class="row end"><button type="button" class="primary" data-back data-i18n="menu.back">Back</button></div>
+    </div>
+  </section>
+
+  <!-- level intro card -->
+  <section id="scr-card" class="screen card-screen" hidden>
+    <div class="panel card">
+      <div class="card-level" id="card-level"></div>
+      <h2 id="card-name"></h2>
+      <div class="card-scene" id="card-scene"></div>
+      <ul id="card-goals" class="goals big"></ul>
+      <p id="card-hazards" class="hint"></p>
+      <div class="row center"><button type="button" class="primary big" id="btn-go" data-i18n="menu.start">Start</button></div>
+    </div>
+  </section>
+
+  <!-- pause -->
+  <section id="scr-pause" class="screen dim" hidden>
+    <div class="panel narrow">
+      <h2 data-i18n="pause.title">Paused</h2>
+      <nav class="menu">
+        <button type="button" class="primary" id="btn-resume" data-i18n="menu.resume">Resume</button>
+        <button type="button" id="btn-restart" data-i18n="menu.restart">Restart</button>
+        <button type="button" data-go="settings" data-i18n="menu.settings">Settings</button>
+        <button type="button" data-go="help" data-i18n="menu.help">Help</button>
+        <button type="button" id="btn-quit" data-i18n="menu.quit">Quit</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="scr-result" class="screen dim" hidden>
+    <div class="panel narrow result">
+      <h2 id="res-title"></h2>
+      <div id="res-stars" class="stars"></div>
+      <p id="res-text" class="res-text"></p>
+      <table class="res-table" id="res-table"></table>
+      <div id="res-xp" class="res-xp"></div>
+      <div id="res-submit" class="submit" hidden>
+        <label class="field"><span data-i18n="over.name">Name</span><input id="res-name" maxlength="16" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="primary" id="btn-submit" data-i18n="over.submit">Submit</button>
+        <p id="res-msg" class="hint"></p>
+      </div>
+      <nav class="row center" id="res-buttons"></nav>
+    </div>
+  </section>
+
+  <!-- film -->
+  <div id="film-ui" hidden><button type="button" id="btn-skip" class="skip" data-i18n="menu.skip">Skip</button></div>
+
+  <noscript><p class="noscript">Laser Cats needs JavaScript.</p></noscript>
+</body>
+</html>

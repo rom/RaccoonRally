@@ -1,0 +1,6 @@
+/usr/local/bin/lasercats                      --  gen_context(system_u:object_r:lasercats_exec_t,s0)
+/etc/lasercats(/.*)?                              gen_context(system_u:object_r:lasercats_etc_t,s0)
+/etc/lasercats/tls(/.*)?                          gen_context(system_u:object_r:lasercats_cert_t,s0)
+/var/lib/lasercats(/.*)?                          gen_context(system_u:object_r:lasercats_var_lib_t,s0)
+/usr/lib/systemd/system/lasercats.*           --  gen_context(system_u:object_r:lasercats_unit_file_t,s0)
+/etc/systemd/system/lasercats.*               --  gen_context(system_u:object_r:lasercats_unit_file_t,s0)

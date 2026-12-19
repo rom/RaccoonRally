@@ -1,0 +1,10 @@
+# Started by lasercats-certs-reload.path. "reload" sends SIGHUP; the server
+# re-reads cert.pem and key.pem and keeps serving with the old pair if the
+# new one is invalid.
+[Unit]
+Description=Reload the Laser Cats TLS certificate
+After=lasercats.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl try-reload-or-restart --no-block lasercats.service

@@ -1,0 +1,458 @@
+// Translations for Laser Cats: English and Swedish.
+// t('key', {name: 'x'}) looks the key up in the current language, falls
+// back to English and fills {placeholders}. Elements with data-i18n="key"
+// (text) or data-i18n-attr="attr:key" are translated by applyDom().
+
+const en = {
+  'app.title': 'Laser Cats',
+  'app.tagline': 'Chase the dot. Knock it off the table. Bow for applause.',
+  'menu.play': 'Play',
+  'menu.continue': 'Continue',
+  'menu.levels': 'Levels',
+  'menu.top10': 'Top 10',
+  'menu.settings': 'Settings',
+  'menu.help': 'Help',
+  'menu.demo': 'Demo',
+  'menu.exit': 'Exit to arcade',
+  'menu.back': 'Back',
+  'menu.start': 'Start',
+  'menu.resume': 'Resume',
+  'menu.restart': 'Restart level',
+  'menu.quit': 'Quit to menu',
+  'menu.next': 'Next level',
+  'menu.retry': 'Try again',
+  'menu.newrun': 'New run',
+  'menu.film': 'Watch the intro',
+  'menu.skip': 'Skip',
+
+  'select.title': 'Choose your cat',
+  'select.name': 'Cat name',
+  'select.difficulty': 'Difficulty',
+  'select.collar': 'Collar',
+  'select.hat': 'Hat',
+  'select.stats': 'Speed {speed} · Stamina {stamina} · Strength {strength}',
+  'hat.none': 'None', 'hat.bow': 'Bow', 'hat.party': 'Party hat', 'hat.bandana': 'Bandana', 'hat.shades': 'Shades', 'hat.crown': 'Crown',
+
+  'breed.tabby': 'Tabby', 'breed.ginger': 'Ginger', 'breed.tuxedo': 'Tuxedo', 'breed.siamese': 'Siamese',
+  'breed.calico': 'Calico', 'breed.black': 'Black', 'breed.white': 'White', 'breed.grey': 'Grey',
+
+  'diff.super-easy': 'Super easy', 'diff.easy': 'Easy', 'diff.normal': 'Normal',
+  'diff.hard': 'Hard', 'diff.super-hard': 'Super hard', 'diff.insane': 'Insane',
+  'diffdesc.super-easy': 'Nap-friendly. Lots of time, slow dogs, nine hearts.',
+  'diffdesc.easy': 'Relaxed. More time and more hearts.',
+  'diffdesc.normal': 'The way the cats intended.',
+  'diffdesc.hard': 'Faster toys, shorter fuses, seven lives.',
+  'diffdesc.super-hard': 'Everything is fast and everyone is grumpy.',
+  'diffdesc.insane': 'Three lives. Two hearts. One very fast dot.',
+
+  'levels.title': 'Levels',
+  'levels.locked': 'Locked',
+  'levels.boss': 'Boss',
+  'levels.megaboss': 'Megaboss',
+  'levels.stars': '{n} / {max} stars',
+  'level.n': 'Level {n}',
+
+  'goal.laser': 'Catch laser dots',
+  'goal.toy': 'Catch the wand toy',
+  'goal.mouse': 'Catch wind-up mice',
+  'goal.dog': 'Chase dogs away',
+  'goal.kitten': 'Bring kittens to the basket',
+  'goal.rival': 'Steal yarn from rival cats',
+  'goal.mischief': 'Knock things off tables',
+  'goal.trick': 'Do tricks for humans',
+  'goal.treat': 'Eat treats',
+  'goal.boss': 'Defeat {boss}',
+  'goalshort.laser': 'Dots', 'goalshort.toy': 'Toys', 'goalshort.mouse': 'Mice', 'goalshort.dog': 'Dogs',
+  'goalshort.kitten': 'Kittens', 'goalshort.rival': 'Yarn', 'goalshort.mischief': 'Mischief', 'goalshort.trick': 'Tricks',
+  'goalshort.treat': 'Treats', 'goalshort.boss': 'Boss',
+  'hazard.title': 'Watch out for',
+  'hazard.spray': 'spray bottles', 'hazard.cucumber': 'cucumbers', 'hazard.vacuum': 'robot vacuums',
+  'hazard.puddle': 'puddles', 'hazard.car': 'cars',
+
+  'scene.bedroom': 'Bedroom', 'scene.alley': 'Back alley', 'scene.cafe': 'Café', 'scene.street': 'Main street',
+  'scene.shop': 'Corner shop', 'scene.school': 'School', 'scene.woods': 'Woods', 'scene.stairs': 'Stairwell',
+  'scene.park': 'Park', 'scene.kitchen': 'Kitchen', 'scene.library': 'Library', 'scene.rooftop': 'Rooftop',
+  'scene.lab': 'Laser lab',
+
+  'boss.robovac': 'Robo-Vac 3000', 'boss.barksalot': 'Sir Barksalot', 'boss.phantom': 'The Red Phantom', 'boss.megamouse': 'MegaMouse Mk. IX',
+  'bosstip.robovac': 'Dodge its charge so it crashes into a wall, then pounce while it is dizzy.',
+  'bosstip.barksalot': 'Jump over the bark rings. After two charges he needs a breather: pounce!',
+  'bosstip.phantom': 'Only one red dot is real. Catch it, and dodge the sweeping beams.',
+  'bosstip.megamouse': 'Jump the stomp waves, squash the minis, and hit the wind-up key on its back.',
+
+  'hud.score': 'Score', 'hud.time': 'Time', 'hud.combo': 'Combo ×{n}', 'hud.lives': 'Lives',
+  'hud.level': 'Level {n}', 'hud.stamina': 'Stamina', 'hud.pause': 'Pause', 'hud.demo': 'DEMO — press any key',
+  'hud.ready': 'Ready…', 'hud.go': 'Go!',
+  'hud.trick': 'Trick', 'hud.pounce': 'Pounce', 'hud.sprint': 'Sprint', 'hud.meow': 'Meow',
+
+  'pause.title': 'Paused',
+  'win.title': 'Purr-fect!',
+  'win.boss': 'Boss defeated!',
+  'win.score': 'Level score',
+  'win.time': 'Time bonus',
+  'win.hearts': 'Heart bonus',
+  'win.total': 'Run total',
+  'win.xp': '+{xp} XP',
+  'win.levelup': 'Stamina +3 · Strength +1',
+  'win.rankup': 'New rank: {rank}!',
+  'lose.title': 'Cat-astrophe!',
+  'lose.time': 'Out of time — the humans lost interest.',
+  'lose.hearts': 'Out of hearts — time for a nap.',
+  'lose.lives': 'Lives left: {n}',
+  'over.title': 'Game over',
+  'over.score': 'Final score: {score}',
+  'over.name': 'Your name for the top 10',
+  'over.submit': 'Submit score',
+  'over.saved': 'Score saved — rank #{rank}!',
+  'over.offline': 'Could not reach the server; the score is saved on this device.',
+  'end.title': 'The laser is yours!',
+  'end.text': 'MegaMouse is a heap of springs, the lab is quiet, and somewhere a red dot waits on the wall just for you. Thank you for playing!',
+
+  'top.title': 'Top 10',
+  'top.all': 'All',
+  'top.rank': '#',
+  'top.name': 'Name',
+  'top.score': 'Score',
+  'top.diff': 'Difficulty',
+  'top.date': 'Date',
+  'top.empty': 'No scores yet. Be the first cat on the board!',
+  'top.local': 'Scores on this device',
+
+  'stats.xp': 'XP', 'stats.stamina': 'Stamina', 'stats.strength': 'Strength', 'stats.wins': 'Wins', 'stats.rank': 'Rank',
+  'rank.kitten': 'Kitten', 'rank.napper': 'Napper', 'rank.mouser': 'Mouser', 'rank.alley': 'Alley cat', 'rank.pouncer': 'Pouncer',
+  'rank.tom': 'Top cat', 'rank.ninja': 'Ninja cat', 'rank.boss': 'Boss cat', 'rank.legend': 'Legend', 'rank.laser': 'Laser master',
+
+  'settings.title': 'Settings',
+  'settings.general': 'General',
+  'settings.controls': 'Controls',
+  'settings.look': 'Look',
+  'settings.audio': 'Sound',
+  'settings.language': 'Language',
+  'settings.view': 'View',
+  'settings.view.2d': '2D',
+  'settings.view.3d': '3D',
+  'settings.theme': 'Theme',
+  'settings.accent': 'Accent colour',
+  'settings.hud': 'HUD colour',
+  'settings.quality': 'Quality',
+  'settings.quality.low': 'Low', 'settings.quality.medium': 'Medium', 'settings.quality.high': 'High', 'settings.quality.ultra': 'Ultra',
+  'settings.reduceMotion': 'Reduce motion',
+  'settings.shake': 'Screen shake',
+  'settings.fps': 'Show FPS',
+  'settings.touch': 'Touch controls',
+  'settings.touch.auto': 'Auto', 'settings.touch.on': 'On', 'settings.touch.off': 'Off',
+  'settings.demoIdle': 'Demo after idle (seconds, 0 = never)',
+  'settings.master': 'Master volume',
+  'settings.music': 'Music',
+  'settings.sfx': 'Sound effects',
+  'settings.mute': 'Mute',
+  'settings.keys': 'Keyboard',
+  'settings.keys.hint': 'Click a key, then press the new key. Esc cancels.',
+  'settings.keys.press': 'Press a key…',
+  'settings.reset': 'Reset to defaults',
+  'settings.resetProgress': 'Reset progress',
+  'settings.resetProgress.confirm': 'Really forget all levels, XP and stars?',
+  'settings.on': 'On', 'settings.off': 'Off',
+
+  'theme.classic': 'Classic', 'theme.midnight': 'Midnight', 'theme.neon': 'Neon', 'theme.candy': 'Candy',
+  'theme.forest': 'Forest', 'theme.high-contrast': 'High contrast',
+
+  'action.up': 'Up', 'action.down': 'Down', 'action.left': 'Left', 'action.right': 'Right',
+  'action.pounce': 'Pounce / swat', 'action.sprint': 'Sprint', 'action.trick': 'Trick',
+  'action.meow': 'Meow', 'action.pause': 'Pause', 'action.view': 'Toggle 2D/3D',
+
+  'help.title': 'How to play',
+  'help.intro': 'You are a cat. Humans want to play, dogs need chasing, mice are wound up and the table has a vase on it. Clear each level\u2019s goals before the time runs out.',
+  'help.controls': 'Controls',
+  'help.move': 'Move with the arrow keys or WASD, a gamepad stick, or the touch joystick.',
+  'help.pounce': 'Pounce (Space) is a dashing jump: it catches dots, toys and mice, lands on furniture and scares dogs. Next to a breakable thing on a table, it swats it off.',
+  'help.sprint': 'Sprint (Shift) is fast but uses stamina. Pouncing uses stamina too; it comes back when you rest.',
+  'help.trick': 'When a human shows a trick bubble, stand close and press Trick (E): your cat performs the trick they ask for (roll, backflip, high-five or beg). Keys 1–4 pick a trick yourself.',
+  'help.meow': 'Meow (Q) calls kittens to follow you and makes dogs nervous.',
+  'help.goals': 'Goals',
+  'help.goals.text': 'The goal list sits at the top left. Laser dots and wand toys: pounce on them. Mice: catch them. Dogs: pounce near them until they run off. Kittens: meow, then lead them to the basket. Rival cats: grab the yarn they carry. Mischief: knock things off tables. Treats: just walk over them.',
+  'help.hazards': 'Hazards',
+  'help.hazards.text': 'Spray bottles, cucumbers (yikes!), robot vacuums, puddles and cars cost a heart. Lose all hearts or run out of time and you lose a life.',
+  'help.bosses': 'Bosses',
+  'help.bosses.text': 'Every tenth level has a boss, and level 40 the MegaMouse megaboss. Bosses only take full damage when stunned or hit in their weak spot.',
+  'help.progress': 'Progress',
+  'help.progress.text': 'Every level you win gives XP, +3 stamina and +1 strength. Stars (up to 3) come from speed, hearts left and combo. The run score goes to the Top 10.',
+  'help.views': '2D and 3D',
+  'help.views.text': 'Press V (or use Settings) to switch between the classic 2D view and the 3D view.',
+  'help.arcade': 'In the arcade launcher, hold Esc to go back to the launcher.',
+
+  'film.1': 'Every morning, in every house in town…',
+  'film.2': '…a human finds the little red dot.',
+  'film.3': 'And every cat drops everything.',
+  'film.4': 'But one cat dreams bigger: to catch every dot, scare every dog, and become a Laser Master.',
+  'film.5': 'This is that cat. This is Laser Cats!',
+  'film.boss.robovac': 'Something is humming under the kitchen table…',
+  'film.boss.barksalot': 'The street falls quiet. A very large dog adjusts his top hat.',
+  'film.boss.phantom': 'Up on the roof, a red glow with no human attached…',
+  'film.boss.megamouse': 'Deep in the laser lab, the biggest wind-up mouse ever built turns its key.',
+
+  'lang.en': 'English', 'lang.sv': 'Svenska',
+  'misc.loading': 'Loading…',
+  'misc.offline': 'offline',
+  'misc.yes': 'Yes', 'misc.no': 'No',
+  'misc.anonymous': 'Anonymous cat',
+};
+
+const sv = {
+  'app.title': 'Laser Cats',
+  'app.tagline': 'Jaga pricken. Knuffa ner den från bordet. Buga för applåderna.',
+  'menu.play': 'Spela',
+  'menu.continue': 'Fortsätt',
+  'menu.levels': 'Banor',
+  'menu.top10': 'Topp 10',
+  'menu.settings': 'Inställningar',
+  'menu.help': 'Hjälp',
+  'menu.demo': 'Demo',
+  'menu.exit': 'Tillbaka till arkaden',
+  'menu.back': 'Tillbaka',
+  'menu.start': 'Starta',
+  'menu.resume': 'Fortsätt',
+  'menu.restart': 'Börja om banan',
+  'menu.quit': 'Till menyn',
+  'menu.next': 'Nästa bana',
+  'menu.retry': 'Försök igen',
+  'menu.newrun': 'Ny omgång',
+  'menu.film': 'Se introt',
+  'menu.skip': 'Hoppa över',
+
+  'select.title': 'Välj din katt',
+  'select.name': 'Kattens namn',
+  'select.difficulty': 'Svårighetsgrad',
+  'select.collar': 'Halsband',
+  'select.hat': 'Hatt',
+  'select.stats': 'Fart {speed} · Uthållighet {stamina} · Styrka {strength}',
+  'hat.none': 'Ingen', 'hat.bow': 'Rosett', 'hat.party': 'Partyhatt', 'hat.bandana': 'Bandana', 'hat.shades': 'Solglasögon', 'hat.crown': 'Krona',
+
+  'breed.tabby': 'Tabby', 'breed.ginger': 'Röd', 'breed.tuxedo': 'Frack', 'breed.siamese': 'Siames',
+  'breed.calico': 'Sköldpadd', 'breed.black': 'Svart', 'breed.white': 'Vit', 'breed.grey': 'Grå',
+
+  'diff.super-easy': 'Superlätt', 'diff.easy': 'Lätt', 'diff.normal': 'Normal',
+  'diff.hard': 'Svår', 'diff.super-hard': 'Supersvår', 'diff.insane': 'Galen',
+  'diffdesc.super-easy': 'Tupplursvänlig. Gott om tid, sega hundar, nio hjärtan.',
+  'diffdesc.easy': 'Avslappnat. Mer tid och fler hjärtan.',
+  'diffdesc.normal': 'Så som katterna tänkt sig.',
+  'diffdesc.hard': 'Snabbare leksaker, kortare stubin, sju liv.',
+  'diffdesc.super-hard': 'Allt går fort och alla är sura.',
+  'diffdesc.insane': 'Tre liv. Två hjärtan. En väldigt snabb prick.',
+
+  'levels.title': 'Banor',
+  'levels.locked': 'Låst',
+  'levels.boss': 'Boss',
+  'levels.megaboss': 'Megaboss',
+  'levels.stars': '{n} / {max} stjärnor',
+  'level.n': 'Bana {n}',
+
+  'goal.laser': 'Fånga laserprickar',
+  'goal.toy': 'Fånga leksaken på spöet',
+  'goal.mouse': 'Fånga uppdragsmöss',
+  'goal.dog': 'Jaga bort hundar',
+  'goal.kitten': 'Led kattungarna till korgen',
+  'goal.rival': 'Sno garnet från rivaliserande katter',
+  'goal.mischief': 'Knuffa ner saker från borden',
+  'goal.trick': 'Gör konster för människorna',
+  'goal.treat': 'Ät godis',
+  'goal.boss': 'Besegra {boss}',
+  'goalshort.laser': 'Prickar', 'goalshort.toy': 'Leksaker', 'goalshort.mouse': 'Möss', 'goalshort.dog': 'Hundar',
+  'goalshort.kitten': 'Kattungar', 'goalshort.rival': 'Garn', 'goalshort.mischief': 'Bus', 'goalshort.trick': 'Konster',
+  'goalshort.treat': 'Godis', 'goalshort.boss': 'Boss',
+  'hazard.title': 'Se upp för',
+  'hazard.spray': 'sprayflaskor', 'hazard.cucumber': 'gurkor', 'hazard.vacuum': 'robotdammsugare',
+  'hazard.puddle': 'vattenpölar', 'hazard.car': 'bilar',
+
+  'scene.bedroom': 'Sovrum', 'scene.alley': 'Bakgård', 'scene.cafe': 'Kafé', 'scene.street': 'Storgatan',
+  'scene.shop': 'Hörnbutiken', 'scene.school': 'Skolan', 'scene.woods': 'Skogen', 'scene.stairs': 'Trapphuset',
+  'scene.park': 'Parken', 'scene.kitchen': 'Köket', 'scene.library': 'Biblioteket', 'scene.rooftop': 'Taket',
+  'scene.lab': 'Laserlabbet',
+
+  'boss.robovac': 'Robo-Vac 3000', 'boss.barksalot': 'Sir Skällalot', 'boss.phantom': 'Röda fantomen', 'boss.megamouse': 'MegaMusen Mk. IX',
+  'bosstip.robovac': 'Väj för rusningen så att den kraschar i väggen, och hoppa på den medan den är yr.',
+  'bosstip.barksalot': 'Hoppa över skallringarna. Efter två rusningar måste han pusta: anfall!',
+  'bosstip.phantom': 'Bara en röd prick är äkta. Fånga den, och undvik de svepande strålarna.',
+  'bosstip.megamouse': 'Hoppa över stampvågorna, platta till minimössen och träffa uppdragsnyckeln på ryggen.',
+
+  'hud.score': 'Poäng', 'hud.time': 'Tid', 'hud.combo': 'Kombo ×{n}', 'hud.lives': 'Liv',
+  'hud.level': 'Bana {n}', 'hud.stamina': 'Uthållighet', 'hud.pause': 'Paus', 'hud.demo': 'DEMO — tryck på valfri tangent',
+  'hud.ready': 'Redo…', 'hud.go': 'Kör!',
+  'hud.trick': 'Konst', 'hud.pounce': 'Hoppa', 'hud.sprint': 'Spurta', 'hud.meow': 'Jama',
+
+  'pause.title': 'Paus',
+  'win.title': 'Kattastiskt!',
+  'win.boss': 'Bossen besegrad!',
+  'win.score': 'Banpoäng',
+  'win.time': 'Tidsbonus',
+  'win.hearts': 'Hjärtbonus',
+  'win.total': 'Totalt',
+  'win.xp': '+{xp} XP',
+  'win.levelup': 'Uthållighet +3 · Styrka +1',
+  'win.rankup': 'Ny rang: {rank}!',
+  'lose.title': 'Kattastrof!',
+  'lose.time': 'Tiden tog slut — människorna tröttnade.',
+  'lose.hearts': 'Slut på hjärtan — dags för en tupplur.',
+  'lose.lives': 'Liv kvar: {n}',
+  'over.title': 'Spelet slut',
+  'over.score': 'Slutpoäng: {score}',
+  'over.name': 'Ditt namn till topp 10',
+  'over.submit': 'Skicka poäng',
+  'over.saved': 'Poängen sparad — plats #{rank}!',
+  'over.offline': 'Kunde inte nå servern; poängen sparas på den här enheten.',
+  'end.title': 'Lasern är din!',
+  'end.text': 'MegaMusen är en hög med fjädrar, labbet är tyst, och någonstans väntar en röd prick på väggen bara på dig. Tack för att du spelade!',
+
+  'top.title': 'Topp 10',
+  'top.all': 'Alla',
+  'top.rank': '#',
+  'top.name': 'Namn',
+  'top.score': 'Poäng',
+  'top.diff': 'Svårighet',
+  'top.date': 'Datum',
+  'top.empty': 'Inga poäng än. Bli den första katten på listan!',
+  'top.local': 'Poäng på den här enheten',
+
+  'stats.xp': 'XP', 'stats.stamina': 'Uthållighet', 'stats.strength': 'Styrka', 'stats.wins': 'Vinster', 'stats.rank': 'Rang',
+  'rank.kitten': 'Kattunge', 'rank.napper': 'Tupplurare', 'rank.mouser': 'Råttfångare', 'rank.alley': 'Gårdskatt', 'rank.pouncer': 'Språngkatt',
+  'rank.tom': 'Toppkatt', 'rank.ninja': 'Ninjakatt', 'rank.boss': 'Bosskatt', 'rank.legend': 'Legend', 'rank.laser': 'Lasermästare',
+
+  'settings.title': 'Inställningar',
+  'settings.general': 'Allmänt',
+  'settings.controls': 'Kontroller',
+  'settings.look': 'Utseende',
+  'settings.audio': 'Ljud',
+  'settings.language': 'Språk',
+  'settings.view': 'Vy',
+  'settings.view.2d': '2D',
+  'settings.view.3d': '3D',
+  'settings.theme': 'Tema',
+  'settings.accent': 'Accentfärg',
+  'settings.hud': 'HUD-färg',
+  'settings.quality': 'Kvalitet',
+  'settings.quality.low': 'Låg', 'settings.quality.medium': 'Mellan', 'settings.quality.high': 'Hög', 'settings.quality.ultra': 'Ultra',
+  'settings.reduceMotion': 'Minska rörelse',
+  'settings.shake': 'Skärmskakning',
+  'settings.fps': 'Visa FPS',
+  'settings.touch': 'Pekkontroller',
+  'settings.touch.auto': 'Auto', 'settings.touch.on': 'På', 'settings.touch.off': 'Av',
+  'settings.demoIdle': 'Demo vid inaktivitet (sekunder, 0 = aldrig)',
+  'settings.master': 'Huvudvolym',
+  'settings.music': 'Musik',
+  'settings.sfx': 'Ljudeffekter',
+  'settings.mute': 'Ljud av',
+  'settings.keys': 'Tangentbord',
+  'settings.keys.hint': 'Klicka på en tangent och tryck sedan på den nya. Esc avbryter.',
+  'settings.keys.press': 'Tryck på en tangent…',
+  'settings.reset': 'Återställ standard',
+  'settings.resetProgress': 'Nollställ framsteg',
+  'settings.resetProgress.confirm': 'Vill du verkligen glömma alla banor, XP och stjärnor?',
+  'settings.on': 'På', 'settings.off': 'Av',
+
+  'theme.classic': 'Klassisk', 'theme.midnight': 'Midnatt', 'theme.neon': 'Neon', 'theme.candy': 'Godis',
+  'theme.forest': 'Skog', 'theme.high-contrast': 'Hög kontrast',
+
+  'action.up': 'Upp', 'action.down': 'Ner', 'action.left': 'Vänster', 'action.right': 'Höger',
+  'action.pounce': 'Hoppa / slå', 'action.sprint': 'Spurta', 'action.trick': 'Konst',
+  'action.meow': 'Jama', 'action.pause': 'Paus', 'action.view': 'Växla 2D/3D',
+
+  'help.title': 'Så spelar du',
+  'help.intro': 'Du är en katt. Människorna vill leka, hundarna behöver jagas, mössen är uppdragna och det står en vas på bordet. Klara banans mål innan tiden tar slut.',
+  'help.controls': 'Kontroller',
+  'help.move': 'Rör dig med piltangenterna eller WASD, en handkontroll eller pekspaken.',
+  'help.pounce': 'Hopp (mellanslag) är ett språng framåt: det fångar prickar, leksaker och möss, landar på möbler och skrämmer hundar. Bredvid något ömtåligt på ett bord slår du ner det.',
+  'help.sprint': 'Spurt (Shift) går fort men kostar uthållighet. Hopp kostar också; den kommer tillbaka när du vilar.',
+  'help.trick': 'När en människa visar en konstbubbla, gå nära och tryck Konst (E): katten gör konsten hon ber om (rulla, volt, high five eller tigga). Tangenterna 1–4 väljer en konst själv.',
+  'help.meow': 'Jama (Q) lockar kattungar att följa dig och gör hundar nervösa.',
+  'help.goals': 'Mål',
+  'help.goals.text': 'Mållistan finns uppe till vänster. Laserprickar och spöleksaker: hoppa på dem. Möss: fånga dem. Hundar: hoppa nära dem tills de springer. Kattungar: jama och led dem till korgen. Rivaler: sno garnet de bär. Bus: knuffa ner saker från borden. Godis: gå bara över det.',
+  'help.hazards': 'Faror',
+  'help.hazards.text': 'Sprayflaskor, gurkor (hu!), robotdammsugare, pölar och bilar kostar ett hjärta. Tar hjärtana eller tiden slut förlorar du ett liv.',
+  'help.bosses': 'Bossar',
+  'help.bosses.text': 'Var tionde bana har en boss, och bana 40 megabossen MegaMusen. Bossar tar bara full skada när de är omtöcknade eller träffas på sin svaga punkt.',
+  'help.progress': 'Framsteg',
+  'help.progress.text': 'Varje vunnen bana ger XP, +3 uthållighet och +1 styrka. Stjärnor (upp till 3) ges för fart, hjärtan kvar och kombo. Omgångens poäng hamnar på topp 10.',
+  'help.views': '2D och 3D',
+  'help.views.text': 'Tryck V (eller använd inställningarna) för att växla mellan klassisk 2D-vy och 3D-vy.',
+  'help.arcade': 'I arkadstartaren: håll in Esc för att gå tillbaka.',
+
+  'film.1': 'Varje morgon, i varje hus i stan…',
+  'film.2': '…hittar en människa den lilla röda pricken.',
+  'film.3': 'Och varje katt släpper allt.',
+  'film.4': 'Men en katt drömmer större: att fånga varje prick, skrämma varje hund och bli Lasermästare.',
+  'film.5': 'Det här är den katten. Det här är Laser Cats!',
+  'film.boss.robovac': 'Något surrar under köksbordet…',
+  'film.boss.barksalot': 'Gatan tystnar. En mycket stor hund rättar till sin hög hatt.',
+  'film.boss.phantom': 'Uppe på taket, ett rött sken utan någon människa…',
+  'film.boss.megamouse': 'Djupt inne i laserlabbet vrider den största uppdragsmusen någonsin på sin nyckel.',
+
+  'lang.en': 'English', 'lang.sv': 'Svenska',
+  'misc.loading': 'Laddar…',
+  'misc.offline': 'offline',
+  'misc.yes': 'Ja', 'misc.no': 'Nej',
+  'misc.anonymous': 'Anonym katt',
+};
+
+// Funny level names, one per level (1..40).
+const LEVEL_NAMES = {
+  en: [
+    'The Dot Appears', 'Feather Frenzy', 'Rat-a-tat Alley', 'Latte Lapper', 'Crosswalk Chaos',
+    'Aisle Nine Mice', 'Teacher\u2019s Pet', 'Barking up a Tree', 'Kitten Stairlift', 'Robo-Vac Rampage',
+    'Yarn Wars', 'Puddle Patrol', 'Espresso Express', 'Shhh! (Crash)', 'Showcat Street',
+    'Nursery Rhyme Time', 'Cucumber Grove', 'Bargain Bin Bonanza', 'Moonlight Dots', 'Sir Barksalot',
+    'Kitchen Nightmare', 'Recess Riot', 'Dog Park Daze', 'Up and Down and Up', 'Overdue Books',
+    'Alley Cat Blues', 'Café Cabaret', 'Wild Things', 'Clean-up on Aisle Everything', 'The Red Phantom',
+    'Bedtime Mayhem', 'Rush Hour Roundup', 'Chef\u2019s Kiss', 'Detention Pending', 'Grand Park Gala',
+    'Silent Reading Riot', 'Spiral Staircase Showdown', 'Last Alley Standing', 'Skyline Showdown', 'MegaMouse Mk. IX',
+  ],
+  sv: [
+    'Pricken dyker upp', 'Fjäderfeber', 'Råttgränd', 'Lattelapparen', 'Övergångsställekaos',
+    'Möss på gång nio', 'Frökens favorit', 'Skall i skogen', 'Kattungehissen', 'Robo-Vacs framfart',
+    'Garnkriget', 'Pölpatrullen', 'Espressoexpressen', 'Schh! (Krasch)', 'Uppvisningsgatan',
+    'Barnkammarkalas', 'Gurklunden', 'Fyndlådefest', 'Månskensprickar', 'Sir Skällalot',
+    'Köksmardröm', 'Rastupploppet', 'Hundparksyra', 'Upp och ner och upp', 'Försenade böcker',
+    'Bakgårdsblues', 'Kafékabaré', 'Vildingar', 'Städning på alla gångar', 'Röda fantomen',
+    'Läggdagsoreda', 'Rusningsrundan', 'Kockens kyss', 'Kvarsittning väntar', 'Parkgalan',
+    'Tystläsningsupploppet', 'Spiraltrappsduellen', 'Sista katten i gränden', 'Skyline-duellen', 'MegaMusen Mk. IX',
+  ],
+};
+
+const DICTS = { en, sv };
+export const LANGS = Object.keys(DICTS);
+let lang = 'en';
+
+export function setLang(l) {
+  lang = DICTS[l] ? l : 'en';
+  document.documentElement.lang = lang;
+}
+export function getLang() { return lang; }
+
+/** Best guess from the browser, for the first visit. */
+export function detectLang() {
+  const l = (navigator.languages || [navigator.language || 'en']).map((x) => String(x).slice(0, 2).toLowerCase());
+  return l.find((x) => DICTS[x]) || 'en';
+}
+
+export function t(key, vars) {
+  let s = DICTS[lang][key] ?? en[key] ?? key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  return s;
+}
+
+export function levelName(n) {
+  return (LEVEL_NAMES[lang] || LEVEL_NAMES.en)[n - 1] || t('level.n', { n });
+}
+
+/** Translate all [data-i18n] / [data-i18n-attr] elements under root. */
+export function applyDom(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':');
+      if (attr && key) el.setAttribute(attr.trim(), t(key.trim()));
+    }
+  });
+}
+
+export const _dicts = DICTS; // for tests
+export const _levelNames = LEVEL_NAMES;

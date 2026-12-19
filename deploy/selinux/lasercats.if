@@ -1,0 +1,54 @@
+## <summary>Laser Cats web game server.</summary>
+
+########################################
+## <summary>
+##	Read the Laser Cats configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`lasercats_read_config',`
+	gen_require(`
+		type lasercats_etc_t;
+	')
+	files_search_etc($1)
+	list_dirs_pattern($1, lasercats_etc_t, lasercats_etc_t)
+	read_files_pattern($1, lasercats_etc_t, lasercats_etc_t)
+')
+
+########################################
+## <summary>
+##	Install TLS certificates for Laser Cats
+##	(e.g. for a certbot deploy hook domain).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`lasercats_manage_certs',`
+	gen_require(`
+		type lasercats_etc_t, lasercats_cert_t;
+	')
+	files_search_etc($1)
+	search_dirs_pattern($1, lasercats_etc_t, lasercats_etc_t)
+	manage_files_pattern($1, lasercats_cert_t, lasercats_cert_t)
+')
+
+########################################
+## <summary>
+##	Manage the ACME webroot in the Laser Cats state directory
+##	(certbot --webroot).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`lasercats_manage_var_lib',`
+	gen_require(`
+		type lasercats_var_lib_t;
+	')
+	files_search_var_lib($1)
+	manage_dirs_pattern($1, lasercats_var_lib_t, lasercats_var_lib_t)
+	manage_files_pattern($1, lasercats_var_lib_t, lasercats_var_lib_t)
+')
