@@ -57,8 +57,8 @@ export class SceneFPV {
     this.texts = []; this.shakeT = 0; this.bgOff = 0;
     this.done = null; this.endT = 0;
     this.countdown = 3.2;
-    if (level.type === 'chase') { this.target = { z: 4200, x: 0, speed: 0, wob: 0, kind: level.target }; }
-    if (level.type === 'flee') { this.chaser = { z: -2600, speed: 0, kind: level.pursuer }; }
+    if (level.type === 'chase') { this.target = { z: 15000 / Math.sqrt(this.D.enemySpeed), x: 0, speed: this.maxSpeed * 0.9, wob: 0, kind: level.target }; }
+    if (level.type === 'flee') { this.chaser = { z: -4000, speed: this.maxSpeed * 0.5, kind: level.pursuer }; }
     audio.engineStart(level.vehicle || 'foot');
   }
 
@@ -165,7 +165,7 @@ export class SceneFPV {
     // missions
     if (this.target) {
       const T = this.target;
-      const ts = this.maxSpeed * (0.82 + this.L.n / 300) * this.D.enemySpeed;
+      const ts = this.maxSpeed * Math.min(0.975, (0.92 + this.L.n / 1000) * (1 + (this.D.enemySpeed - 1) * 0.06)) * (T.z - this.pos > 20000 ? 0.9 : 1); // close to full throttle; slight rubber band
       T.speed = lerp(T.speed, ts * (0.95 + Math.sin(this.t * 0.7) * 0.08), dt);
       T.z += T.speed * dt;
       T.wob += dt;
@@ -173,13 +173,13 @@ export class SceneFPV {
       const gap = T.z - this.pos;
       if (T.drop == null) T.drop = 3;
       T.drop -= dt;
-      if (T.drop <= 0 && gap < 6000) { T.drop = 2.2 / this.D.ai + this.r() * 2; const si = Math.floor(T.z / SEG) + 2; const s = this.segs[si % this.segs.length]; if (s && !s.obs) { s.obs = { kind: T.kind === 'squirrel' ? 'acorns' : T.kind === 'limo' ? 'cone' : 'box', x: T.x, z: si * SEG, hit: false, v: 0 }; } }
+      if (T.drop <= 0 && gap < 9000) { T.drop = 2.2 / this.D.ai + this.r() * 2; const si = Math.floor(T.z / SEG) + 2; const s = this.segs[si % this.segs.length]; if (s && !s.obs) { s.obs = { kind: T.kind === 'squirrel' ? 'acorns' : T.kind === 'limo' ? 'cone' : 'box', x: T.x, z: si * SEG, hit: false, v: 0 }; } }
       if (gap < 420 && Math.abs(T.x - this.px) < 0.45 && (inp.pressed('attack') || inp.pressed('interact') || gap < 160)) { this.points += 1200; this.finish(true, 'caught'); }
       if (T.z >= this.goal + 3000) this.finish(false, 'escaped');
       this.gap = gap;
     } else if (this.chaser) {
       const C = this.chaser;
-      const cs = this.maxSpeed * (0.8 + this.t / (this.L.time * 6)) * this.D.enemySpeed;
+      const cs = this.maxSpeed * Math.min(0.97, (0.8 + this.t / (this.L.time * 6)) * (1 + (this.D.enemySpeed - 1) * 0.3));
       C.speed = lerp(C.speed, cs, dt * 0.5);
       C.z += C.speed * dt;
       this.gap = this.pos - C.z;
@@ -505,7 +505,7 @@ export class SceneFPV {
   hud() {
     const h = { hp: this.hp / this.maxHp, st: this.speed / this.maxSpeed, time: this.time, timeMax: this.timeMax, points: this.points, fpv: true };
     h.speed = Math.round(this.speed / M * 1.2);
-    if (this.target) { h.obj = `${t('hud.gap')} ${Math.max(0, Math.round((this.gap || 0) / M))} m`; h.objP = clamp(1 - (this.gap || 0) / 6000, 0, 1); }
+    if (this.target) { h.obj = `${t('hud.gap')} ${Math.max(0, Math.round((this.gap || 0) / M))} m`; h.objP = clamp(1 - (this.gap || 0) / 15000, 0, 1); }
     else if (this.chaser) { h.obj = `${t('hud.lead')} ${Math.max(0, Math.round((this.gap || 0) / M))} m · ${Math.round(Math.min(1, this.pos / this.goal) * 100)}%`; h.objP = Math.min(1, this.pos / this.goal); }
     else { h.obj = `${Math.round(Math.min(this.pos, this.goal) / M)} / ${this.L.dist} m`; h.objP = Math.min(1, this.pos / this.goal); }
     return h;
@@ -514,20 +514,29 @@ export class SceneFPV {
   autopilot(bot, dt) {
     bot.step();
     for (const k of ['left', 'right', 'up', 'down', 'jump', 'attack']) bot.set(k, false);
-    // look ahead for the nearest obstacle and steer around it
-    const base = Math.floor(this.pos / SEG);
-    let want = this.target ? this.target.x : 0;
-    for (let i = 2; i < 18; i++) {
-      const s = this.segs[(base + i) % this.segs.length];
-      if (s.obs && !s.obs.hit && Math.abs(s.obs.x - want) < 0.5) { want = s.obs.x > 0 ? s.obs.x - 0.75 : s.obs.x + 0.75; break; }
-      if (s.food && !s.food.taken && i < 10) want = s.food.x;
+    // score a few candidate lanes by upcoming obstacles, snacks and the target
+    const base = Math.floor(this.pos / SEG), pz = this.pos + this.V.cam * 0.8;
+    const obs = [];
+    for (let i = 0; i < 30; i++) { const sg = this.segs[(base + i) % this.segs.length]; if (sg.obs && !sg.obs.hit && !sg.obs.speed) obs.push(sg.obs); if (sg.food && !sg.food.taken && i < 14) obs.push({ food: true, x: sg.food.x, z: (base + i) * SEG }); }
+    for (const m of this.movers) if (m.speed && !m.hit && m.z > pz - 100 && m.z < pz + 6000) obs.push(m);
+    let best = this.px, bc = 1e9;
+    for (let c = -0.9; c <= 0.91; c += 0.15) {
+      let cost = Math.abs(c - this.px) * 0.6;
+      if (this.target) cost += Math.abs(c - this.target.x) * (this.gap < 2500 ? 3 : 0.4);
+      for (const o of obs) {
+        const dz = Math.max(60, o.z - pz);
+        const w = o.kind === 'carback' ? 0.55 : o.kind === 'puddle' ? 0.45 : 0.38;
+        if (o.food) { if (Math.abs(o.x - c) < 0.2) cost -= 600 / dz; continue; }
+        if (Math.abs(o.x - c) < w) cost += 30000 / dz;
+      }
+      if (cost < bc) { bc = cost; best = c; }
     }
-    want = clamp(want, -0.9, 0.9);
-    const c = this.segs[base % this.segs.length].curve;
-    const d = want - this.px + c * 0.04;
-    if (d > 0.05) bot.set('right', true); else if (d < -0.05) bot.set('left', true);
+    const d = best - this.px + this.seg(this.pos).curve * 0.05;
+    if (d > 0.04) bot.set('right', true); else if (d < -0.04) bot.set('left', true);
     bot.set('up', true);
-    if (this.target && this.gap < 400) bot.set('attack', true);
+    // hop over low obstacles on foot when we can't steer around them
+    if (this.L.vehicle === 'foot') for (const o of obs) if (!o.food && !o.speed && o.kind !== 'walker' && o.z - pz > 80 && o.z - pz < 300 && Math.abs(o.x - this.px) < 0.3) bot.set('jump', true);
+    if (this.target && this.gap < 400) bot.set('attack', this.t % 0.2 < 0.1);
     bot.sync();
   }
 

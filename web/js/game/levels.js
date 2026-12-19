@@ -43,7 +43,7 @@ export const LEVELS = [
   L(31, 'parking', 'fpv', 'flee', { pursuer: 'tow', dist: 8800, time: 90, vehicle: 'cart', tod: 'night' }),
   L(32, 'woods', 'mini', 'rhythm', { rivals: 1, gang: 'swamp', bpm: 124, notes: 60, tod: 'night' }),
   L(33, 'backyard', '2d', 'escape', { interior: 'shed', time: 100, boxes: 9, enemies: ['roomba', 'roomba'], tod: 'dusk' }),
-  L(34, 'city', 'fpv', 'drive', { vehicle: 'icecream', dist: 9800, time: 95, tod: 'dusk' }),
+  L(34, 'city', 'fpv', 'drive', { vehicle: 'icecream', dist: 9800, time: 110, tod: 'dusk' }),
   L(35, 'school', '2d', 'brawl', { gang: 'alley', foes: 12, allies: 3, tod: 'dusk' }),
   L(36, 'dump', 'mini', 'eatoff', { rivals: 3, gang: 'dukes', time: 45, tod: 'night' }),
   L(37, 'city', '2d', 'climb', { height: 2400, prize: 'trophy', tod: 'night' }),

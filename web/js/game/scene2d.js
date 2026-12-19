@@ -15,7 +15,7 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 
 const G = 2300;
-const CHAOS_PTS = { trash: 9, gnome: 7, pot: 7, scare: 12, sprinkler: 10, honk: 8, wet: 6 };
+const CHAOS_PTS = { trash: 11, gnome: 9, pot: 9, scare: 15, sprinkler: 12, honk: 10, wet: 8 };
 
 export class Scene2D {
   constructor(game, level) {
@@ -90,8 +90,9 @@ export class Scene2D {
   addRaccoon(team, x, i) {
     const look = team === 'ally' ? { ...PERSONA[['bruno', 'trixie', 'nori', 'ziggy', 'mags'][i % 5]].look, seed: 50 + i } : gangLook(this.L.gang || 'swamp', i + this.L.n);
     const ai = this.D.ai;
+    const hp0 = team === 'foe' ? Math.round((8 + this.L.n / 4) * (0.7 + 0.3 * ai)) : 8;
     const e = {
-      type: 'raccoon', team, look, x, y: GROUND, vx: 0, vy: 0, facing: team === 'foe' ? -1 : 1, onGround: true, hp: team === 'foe' ? 3 + Math.floor(this.L.n / 8) : 6, maxHp: 6,
+      type: 'raccoon', team, look, x, y: GROUND, vx: 0, vy: 0, facing: team === 'foe' ? -1 : 1, onGround: true, hp: hp0, maxHp: hp0,
       state: 'normal', anim: 'idle', at: this.r() * 5, actT: 9, cd: 0.5 + this.r(), stun: 0, speed: (team === 'racer' ? 250 + this.r() * 45 + this.L.n * 1.6 : 200) * (team === 'ally' ? 1 : this.D.enemySpeed),
       w: 34, h: 96, ko: 0, prog: 0, stumble: 0, jumpCd: 0,
     };
@@ -134,6 +135,7 @@ export class Scene2D {
       if (this.time <= 0) { this.time = 0; this.finish(false, 'timeout'); }
     }
     this.updatePlayer(dt, inp);
+    this.runTimers(dt);
     this.updateEnemies(dt);
     this.updateRaccoons(dt, false);
     if (this.boss) updateBoss(this, this.boss, dt);
@@ -142,6 +144,15 @@ export class Scene2D {
     this.updateMission(dt, inp);
     this.updateParts(dt);
     this.camera(dt);
+  }
+
+  // game-clock timers (pause-safe, unlike setTimeout)
+  later(sec, fn) { (this.timers || (this.timers = [])).push({ t: sec, fn }); }
+  runTimers(dt) {
+    if (!this.timers || !this.timers.length) return;
+    const due = [];
+    for (const x of this.timers) { x.t -= dt; if (x.t <= 0) due.push(x); }
+    if (due.length) { this.timers = this.timers.filter((x) => x.t > 0); for (const x of due) x.fn(); }
   }
 
   finish(win, reason) {
@@ -280,7 +291,7 @@ export class Scene2D {
       p.actT = 0; p.cd = 0.36; p.attacking = true; p.special = null;
       audio.sfx('whoosh');
       if (p.blower > 0) { this.blow(); return; }
-      setTimeout(() => this.attackHit(), 110);
+      this.later(0.11, () => this.attackHit());
     }
   }
 
@@ -351,13 +362,13 @@ export class Scene2D {
         p.special = { anim: sp === 'kickflip' ? 'jump' : 'run', dur: 0.45 };
         p.vx = p.facing * 900; p.inv = 0.5;
         if (sp === 'kickflip') p.vy = -p.jumpV * 1.15;
-        for (let i = 1; i <= 4; i++) setTimeout(() => this.hitArea(p.x + p.facing * 30, p.y - 50, 70, 60, p.dmg * 0.8, p.facing), i * 90);
+        for (let i = 1; i <= 4; i++) this.later(i * 0.09, () => this.hitArea(p.x + p.facing * 30, p.y - 50, 70, 60, p.dmg * 0.8, p.facing));
         break;
       case 'bellyflop':
         p.special = { anim: 'jump', dur: 0.6 };
         p.vy = -p.jumpV * 0.9; p.inv = 0.7;
-        setTimeout(() => { p.vy = 1400; }, 300);
-        setTimeout(() => { this.g.shake(12); audio.sfx('crash'); this.dust(p.x, p.y, 14); this.hitArea(p.x, p.y - 40, 170, 70, p.dmg * 2, p.facing, true); }, 520);
+        this.later(0.3, () => { p.vy = 1400; });
+        this.later(0.52, () => { this.g.shake(12); audio.sfx('crash'); this.dust(p.x, p.y, 14); this.hitArea(p.x, p.y - 40, 170, 70, p.dmg * 2, p.facing, true); });
         break;
       case 'gadget': case 'knit':
         p.special = { anim: 'attack', dur: 0.3 };
@@ -372,7 +383,7 @@ export class Scene2D {
       default: // tailwhip / tornado
         p.special = { anim: 'special', dur: 0.6 };
         p.inv = 0.6;
-        for (let i = 1; i <= 3; i++) setTimeout(() => this.hitArea(p.x, p.y - 50, sp === 'tornado' ? 130 : 100, 70, p.dmg * (sp === 'tornado' ? 1.2 : 1), p.facing, true), i * 160);
+        for (let i = 1; i <= 3; i++) this.later(i * 0.16, () => this.hitArea(p.x, p.y - 50, sp === 'tornado' ? 130 : 100, 70, p.dmg * (sp === 'tornado' ? 1.2 : 1), p.facing, true));
     }
   }
 
@@ -632,7 +643,7 @@ export class Scene2D {
         if (e.actT > 0.12 && !e.hitDone) {
           e.hitDone = true;
           if (Math.abs(dx) < range + 20 && Math.abs(tgt.y - e.y) < 70) {
-            if (tgt === p) this.hurtPlayer(9, e.x); else this.damageRaccoon(tgt, 1, e.facing);
+            if (tgt === p) this.hurtPlayer(8 + this.L.n * 0.15, e.x); else this.damageRaccoon(tgt, 1, e.facing);
           }
         }
         e.anim = 'attack';
@@ -1154,6 +1165,7 @@ export class Scene2D {
     this.apT = (this.apT || 0) + dt;
     if (p.state === 'stuck') { bot.set(Math.floor(this.apT * 12) % 2 ? 'left' : 'right', true); bot.sync(); return; }
     if (p.state === 'hidden') { if (this.apT % 3 < dt * 2) bot.set('interact', true); bot.sync(); return; }
+    if (p.state === 'climb' && L.type !== 'climb' && !(this.apFood && this.apFood.y < p.y + 40)) { bot.set('jump', this.apT % 0.3 < 0.15); bot.sync(); return; }
     if (this.phase === 'descend') { if (Math.abs(this.marker - 0.5) < (this.zone || 0.2) * 0.35) bot.set('down', true); bot.sync(); return; }
     let tx = null, ty = p.y, act = null;
     if (L.type === 'climb') {
@@ -1170,24 +1182,60 @@ export class Scene2D {
         if (p.st > 80 && d < 120 && this.r() < 0.02) bot.set('special', true);
       }
     } else if (L.type === 'escape') {
-      const box = this.W.props.filter((q) => q.def.search && !q.searched).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+      if (this.apBox && (this.apBox.searched || this.apBox.apSkip)) this.apBox = null;
+      if (!this.apBox) { this.apBox = this.W.props.filter((q) => q.def.search && !q.searched && !q.apSkip).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0] || null; this.apBoxT = 0; }
+      this.apBoxT = (this.apBoxT || 0) + dt;
+      if (this.apBox && this.apBoxT > 6) this.apBox.apSkip = true;
+      const box = this.apBox;
+      if (box && box.y < p.y - 60) ty = box.y - box.h;
       if (this.hasKey || !box) { tx = this.W.exit.x; if (Math.abs(p.x - tx) < 60) act = 'interact'; }
       else { tx = box.x; if (Math.abs(p.x - box.x) < box.w / 2 + 20) act = 'interact'; }
     } else if (L.type === 'chaos') {
       const tgt = this.W.props.filter((q) => (q.name === 'trashcan' || q.def.breakable || q.name === 'sprinkler' && !q.on) && !q.broken).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
       if (tgt) { tx = tgt.x - 40 * Math.sign(tgt.x - p.x); if (Math.abs(p.x - tgt.x) < 70) act = tgt.name === 'sprinkler' ? 'interact' : 'attack'; }
       else tx = p.x + 300;
+      // fight back (or flee) when someone is chasing us
+      const threat = this.W.enemies.find((e) => e.state === 'chase' && Math.abs(e.x - p.x) < 160 && !(e.stun > 0));
+      if (threat) {
+        p.facing = Math.sign(threat.x - p.x) || 1;
+        if (p.hp < p.maxHp * 0.35) { tx = p.x - Math.sign(threat.x - p.x) * 300; act = null; }
+        else { tx = null; act = p.st > 40 && this.r() < 0.03 ? 'special' : 'attack'; }
+      }
     } else {
-      const f = this.W.food.filter((q) => !q.taken && q.x > p.x - 400).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
-      if (L.type === 'race' || !f || this.food >= (L.goal || 99)) tx = this.W.exit ? this.W.exit.x + 50 : p.x + 300;
-      else { tx = f.x; ty = f.y; }
+      // pick the nearest snack that has not been given up on
+      if (this.apFood && (this.apFood.taken || this.apFood.apSkip)) this.apFood = null;
+      if (!this.apFood) {
+        this.apFood = this.W.food.filter((q) => !q.taken && !q.apSkip && q.x > p.x - 500).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0] || null;
+        this.apFoodT = 0;
+      }
+      const f = this.apFood;
+      this.apFoodT = (this.apFoodT || 0) + dt;
+      if (f && this.apFoodT > 7) f.apSkip = true; // unreachable: give up
+      if (L.type === 'race' || !f || this.food >= (L.goal || 99)) {
+        tx = this.W.exit ? this.W.exit.x + 50 : p.x + 300;
+        if (this.W.exit && Math.abs(p.x - this.W.exit.x) < 60) bot.set('up', this.apT % 0.5 < 0.25);
+      } else if (f.y < p.y - 150 || p.state === 'climb') {
+        // high snack: use the nearest climbable under it
+        const c = this.climbs.filter((q) => q.y0 < f.y + 60).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
+        if (p.state === 'climb') {
+          const tap = this.apT % 0.3 < 0.15;
+          if (p.y > f.y + 10 && p.y > p.climb.y0 + 3) bot.set('up', true);
+          else { bot.set('jump', tap); bot.set(f.x > p.x ? 'right' : 'left', true); }
+          if (this.apFoodT > 5) bot.set('jump', tap);
+          bot.sync(); return;
+        }
+        if (c && Math.abs(c.x - f.x) < 260) { tx = c.x; if (Math.abs(p.x - c.x) < 24) bot.set('up', true); }
+        else { tx = f.x; ty = f.y; }
+      } else { tx = f.x; ty = f.y; }
       const threat = this.W.enemies.find((e) => e.state === 'chase' && Math.abs(e.x - p.x) < 120);
       if (threat) act = 'attack';
     }
     if (tx != null) {
       if (tx > p.x + 14) bot.set('right', true); else if (tx < p.x - 14) bot.set('left', true);
-      if (p.onGround && (ty < p.y - 60 || p.blocked > 0 || this.blockAhead(p))) bot.set('jump', true);
+      if (p.onGround && (ty < p.y - 60 || p.blocked > 0 || this.blockAhead(p))) { bot.set('jump', true); this.apHold = 0.4; }
     }
+    // hold jump for a full-height jump (a one-frame tap is only a hop)
+    if (this.apHold > 0) { this.apHold -= dt; if (!p.onGround || this.apHold > 0.35) bot.set('jump', true); }
     if (p.blocked > 0) p.blocked -= dt;
     if (act) bot.set(act, this.apT % 0.4 < 0.2);
     bot.sync();

@@ -12,10 +12,10 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 
 const SPECS = {
-  brutus: { hp: 30, w: 190, h: 140 },
-  gary: { hp: 36, w: 80, h: 260 },
-  tony: { hp: 46, w: 110, h: 220 },
-  robosweeper: { hp: 80, w: 330, h: 300 },
+  brutus: { hp: 80, w: 190, h: 140 },
+  gary: { hp: 140, w: 80, h: 260 },
+  tony: { hp: 140, w: 110, h: 220 },
+  robosweeper: { hp: 230, w: 330, h: 300 },
 };
 
 export function makeBoss(scene, id) {
@@ -28,7 +28,7 @@ export function makeBoss(scene, id) {
   b.hurt = (d) => {
     if (b.dead || b.hitCd > 0 || b.state === 'intro') return false;
     b.hitCd = 0.18;
-    const dmg = d * (b.vul ? 2 : 0.6);
+    const dmg = d * (b.vul ? 2 : 0.4); // big damage only in the vulnerable windows
     b.hp -= dmg; b.flash = 0.25;
     audio.sfx(b.vul ? 'hit' : 'punch');
     scene.addText(b.x, b.y - b.h - 20, b.vul ? `${t('msg.crit')} -${dmg.toFixed(1)}` : `-${dmg.toFixed(1)}`, b.vul ? '#ffd84a' : '#fff');
@@ -70,7 +70,7 @@ export function updateBoss(scene, b, dt) {
         b.vul = true;
         if (b.st > 2.6) setState(b, 'idle');
       } else if (b.state === 'bark') {
-        if (b.st > 0.3 && !b.fired) { b.fired = true; audio.sfx('bark', { n: 3, pitch: 0.55 }); for (let i = 0; i < 2; i++) setTimeout(() => scene.projectiles.push({ kind: 'bark', x: b.x + b.facing * 100, y: GROUND - 60, vx: b.facing * 520 * sp, vy: 0, grav: 0, dmg: 14, r: 40, life: 3 }), i * 380); }
+        if (b.st > 0.3 && !b.fired) { b.fired = true; audio.sfx('bark', { n: 3, pitch: 0.55 }); for (let i = 0; i < 2; i++) scene.later(i * 0.38, () => scene.projectiles.push({ kind: 'bark', x: b.x + b.facing * 100, y: GROUND - 60, vx: b.facing * 520 * sp, vy: 0, grav: 0, dmg: 14, r: 40, life: 3 })); }
         if (b.st > 1.4) { b.fired = false; setState(b, 'idle'); }
       } else if (b.state === 'leap') {
         if (b.st < dt * 1.5) { b.vy = -1250; b.vx = clamp(dx, -700, 700) * 1.1; b.danger = true; }
@@ -175,7 +175,7 @@ export function updateBoss(scene, b, dt) {
         const n = 3 + phase * 2;
         if (!b.fired) {
           b.fired = true;
-          for (let i = 0; i < n; i++) setTimeout(() => { if (b.dead) return; const tx = clamp(p.x + (Math.random() - 0.5) * 500, 100, scene.W.width - 100); scene.projectiles.push({ kind: 'bag', x: tx, y: scene.camY - 80, vx: 0, vy: 200, grav: 900, dmg: 15, r: 34, life: 3, shadow: true }); audio.sfx('whoosh'); }, i * 330 / ps);
+          for (let i = 0; i < n; i++) scene.later(i * 0.33 / ps, () => { if (b.dead) return; const tx = clamp(p.x + (Math.random() - 0.5) * 500, 100, scene.W.width - 100); scene.projectiles.push({ kind: 'bag', x: tx, y: scene.camY - 80, vx: 0, vy: 200, grav: 900, dmg: 15, r: 34, life: 3, shadow: true }); audio.sfx('whoosh'); });
         }
         if (b.st > 1.2 + n * 0.33 / ps) { b.fired = false; setState(b, 'idle'); }
       } else if (b.state === 'brush') {

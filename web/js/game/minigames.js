@@ -91,7 +91,7 @@ export class EatOff extends MiniBase {
         me, look: me ? this.per.look : gangLook(level.gang || 'dukes', gi++),
         name: me ? t(`persona.${this.per.id}.name`) : t('mini.rival', { n: gi }),
         eaten: 0, bite: 0, full: 0, stuffed: 0, drinkCd: 0, munch: 0, food: this.r.pick(menu), menu,
-        rate: me ? 0 : (2.7 + this.r() * 0.9 + i * 0.15) * (0.75 + 0.25 * this.D.ai) * (1 + level.n / 90), acc: 0, lastBtn: null, cheer: 0,
+        rate: me ? 0 : (2.0 + this.r() * 0.8 + i * 0.12) * (0.7 + 0.3 * this.D.ai) * (1 + level.n / 120), acc: 0, lastBtn: null, cheer: 0,
       });
     }
     this.bites = 6;
@@ -107,7 +107,7 @@ export class EatOff extends MiniBase {
     if (this.time <= 5 && Math.ceil(this.time) !== before) audio.sfx('tick');
     const v = this.g.view;
     this.eaters.forEach((e, i) => {
-      e.full = Math.max(0, e.full - dt * 9);
+      e.full = Math.max(0, e.full - dt * 10);
       e.drinkCd -= dt; e.munch = Math.max(0, e.munch - dt);
       if (e.stuffed > 0) { e.stuffed -= dt; return; }
       if (e.me) {
@@ -139,7 +139,7 @@ export class EatOff extends MiniBase {
   seatX(i) { const v = this.g.view; const n = this.eaters.length; return v.w * (0.5 + (i - (n - 1) / 2) * Math.min(0.22, 0.86 / n)); }
 
   bite(e, n, i) {
-    e.bite += n; e.full += 7.5 * n; e.munch = 0.25;
+    e.bite += n; e.full += 5.5 * n; e.munch = 0.25;
     const floorY = this.g.view.h - 70;
     if (e.me) audio.sfx('chomp', { pitch: 0.9 + Math.random() * 0.3 });
     if (e.full >= 100) {
