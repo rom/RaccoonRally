@@ -205,6 +205,7 @@ const app = {
     audio.playMusic(game.scene.music || musicFor(L.n, L.env));
     this.resultShown = false;
     if (!game.demo) ui.hudMessage(t(`level.${L.n}.title`), `${t('hud.level')} ${L.n}`, 2200);
+    if (game.portrait && !game.demo) ui.toast(t('msg.rotate'), 4000);
   },
   restartLevel() { if (game.run) { if (game.demo) return; this.brief(); } },
 
@@ -341,7 +342,12 @@ function resize() {
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   game.dpr = dpr;
   game.scale = Math.min(H / 720, W / 1000);
-  game.view = { w: W / game.scale, h: H / game.scale };
+  // portrait screens: cap the logical height and letterbox the rest
+  const fullH = H / game.scale;
+  const vh = Math.min(fullH, 1000);
+  game.offY = (fullH - vh) / 2;
+  game.view = { w: W / game.scale, h: vh };
+  game.portrait = H > W * 1.1;
 }
 
 // ---------------------------------------------------------------------------
@@ -354,11 +360,14 @@ function frame(now) {
   if (dt <= 0) return;
   game.fpsAvg = lerp(game.fpsAvg, 1 / dt, 0.05);
   dt = Math.min(dt, 1 / 20);
+  input.enterIsPause = game.mode === 'play';
   input.poll();
   const anyInput = input.anyPressed;
   if (anyInput) app.idle = 0;
 
-  ctx.setTransform(game.scale * game.dpr, 0, 0, game.scale * game.dpr, 0, 0);
+  if (game.offY > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  ctx.setTransform(game.scale * game.dpr, 0, 0, game.scale * game.dpr, 0, (game.offY || 0) * game.scale * game.dpr);
+  if (game.offY > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, game.view.w, game.view.h); ctx.clip(); }
   ctx.imageSmoothingQuality = 'high';
   game.shakeAmt *= Math.pow(0.002, dt);
   game.shakeX = (Math.random() - 0.5) * game.shakeAmt; game.shakeY = (Math.random() - 0.5) * game.shakeAmt;
@@ -399,7 +408,8 @@ function frame(now) {
         if ((app.demoT > 50 && !sc.done) || (sc.done && sc.endT > 2.5)) { app.nextDemo(); break; }
       } else {
         if (input.pressed('pause') && !sc.done) { app.pause(); sc.render(ctx); break; }
-        sc.update(dt, input);
+        if (app.autoplay) { sc.autopilot(app.bot, dt); sc.update(dt, app.bot); } // ?autoplay: hands-free (screenshots, kiosks)
+        else sc.update(dt, input);
       }
       sc.render(ctx);
       if (!game.demo && sc.done && sc.endT > 1.8 && !app.resultShown) { app.resultShown = true; app.finishScene(); }
@@ -409,7 +419,10 @@ function frame(now) {
     }
     default: break;
   }
+  endFrame();
 }
+
+function endFrame() { if (game.offY > 0) ctx.restore(); }
 
 function drawBackdrop(dt) {
   if (!app.backdrop) app.backdrop = new Backdrop();
@@ -424,10 +437,12 @@ async function boot() {
   let cfg = {};
   try { const r = await fetch('api/config', { cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch (e) { /* static hosting */ }
   app.config = cfg;
+  app.autoplay = params.has('autoplay');
   store.init(cfg);
   if (params.get('lang')) store.settings.lang = params.get('lang');
   if (params.get('difficulty') && DIFF_ORDER.includes(params.get('difficulty'))) store.settings.difficulty = params.get('difficulty');
   if (cfg.unlockAll) store.profile.unlocked = 40;
+  else if (cfg.startLevel > 1) store.profile.unlocked = Math.max(store.profile.unlocked || 1, Math.min(40, cfg.startLevel | 0));
   await loadLang(store.settings.lang);
   input.attach();
   app.applySettings();

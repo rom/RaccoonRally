@@ -646,7 +646,7 @@ export function drawMech(ctx, p) {
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(-150, -60 + bob); ctx.lineTo(-160, -170 + bob); ctx.quadraticCurveTo(-150, -230 + bob, -80, -235 + bob); ctx.lineTo(110, -235 + bob); ctx.quadraticCurveTo(160, -220 + bob, 165, -150 + bob); ctx.lineTo(150, -60 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#222'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(-150 + i * 34, -78 + bob); ctx.lineTo(-134 + i * 34, -78 + bob); ctx.lineTo(-150 + i * 34 + 22, -62 + bob); ctx.lineTo(-150 + i * 34 + 6, -62 + bob); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('ROBOSWEEPER 9000', -132, -100 + bob);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif'; ctx.save(); ctx.scale(p.facing || 1, 1); ctx.textAlign = 'center'; ctx.fillText('ROBOSWEEPER 9000', 0, -100 + bob); ctx.restore();
   // rivets
   ctx.fillStyle = '#7a5200'; for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.arc(-140 + i * 25, -220 + bob, 3, 0, TAU); ctx.fill(); }
   // cockpit dome with the Mayor

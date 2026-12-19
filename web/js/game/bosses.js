@@ -31,7 +31,7 @@ export function makeBoss(scene, id) {
     const dmg = d * (b.vul ? 2 : 0.4); // big damage only in the vulnerable windows
     b.hp -= dmg; b.flash = 0.25;
     audio.sfx(b.vul ? 'hit' : 'punch');
-    scene.addText(b.x, b.y - b.h - 20, b.vul ? `${t('msg.crit')} -${dmg.toFixed(1)}` : `-${dmg.toFixed(1)}`, b.vul ? '#ffd84a' : '#fff');
+    scene.addText(b.x, b.y - b.h - 20, b.vul ? `${t('msg.crit')} -${Math.max(1, Math.round(dmg))}` : `-${Math.max(1, Math.round(dmg))}`, b.vul ? '#ffd84a' : '#fff');
     if (b.hp <= 0) { b.hp = 0; b.dead = true; b.state = 'dead'; audio.sfx(id === 'robosweeper' ? 'explode' : 'roar'); scene.g.shake(16); scene.g.flash(t('msg.bossdown')); }
     return true;
   };

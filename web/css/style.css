@@ -190,3 +190,7 @@ input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: var(--accent);
 .results .lines { display: grid; grid-template-columns: 1fr auto; gap: .15em 1.5em; margin: .6em 0; font-variant-numeric: tabular-nums; }
 .lvlup { color: var(--good); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* narrow / portrait screens: let the HUD wrap and keep clear of the pause button */
+#hud .hud-top { flex-wrap: wrap; right: calc(max(env(safe-area-inset-right), 2vmin) + min(13vmin, 100px)); }
+@media (max-aspect-ratio: 1/1) { #hud { font-size: calc(var(--u) * 0.85); } .meter { width: calc(var(--u) * 5.5); } }

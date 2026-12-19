@@ -83,6 +83,8 @@ class Input {
       if (Math.abs(p.axes[0] || 0) > 0.3) { gx = p.axes[0]; this.lastDevice = 'gamepad'; }
       if (Math.abs(p.axes[1] || 0) > 0.3) { gy = p.axes[1]; this.lastDevice = 'gamepad'; }
     }
+    // Enter acts as Start (pause) while playing; the Arcade Launcher maps the pad's Start to Enter
+    if (this.enterIsPause && (this.keys.has('Enter') || this.tapped.has('Enter') || this.keys.has('NumpadEnter'))) cur.pause = true;
     const sx = this.stick.x, sy = this.stick.y;
     if (Math.abs(sx) > 0.3) { cur.left = cur.left || sx < -0.3; cur.right = cur.right || sx > 0.3; }
     if (Math.abs(sy) > 0.45) { cur.up = cur.up || sy < -0.45; cur.down = cur.down || sy > 0.45; }

@@ -1,0 +1,69 @@
+{
+  "id": "raccoonrally",
+  "title": "Raccoon Rally",
+  "tagline": "Sneaky raccoons, stolen snacks, total chaos",
+  "description": "Eight very different raccoons raid backyards, bakeries and dumpsters while the humans are at work: 40 levels of snack heists, gang fights, races, joyrides in first person, eating contests and dance-offs, a boss every ten levels and the RoboSweeper 9000 mega boss. Six difficulties from Super Easy to Insane.",
+  "genre": "Platformer / first person",
+  "released": "2026-12-19",
+  "color": "#ffb43b",
+  "cover": "raccoonrally.jpg",
+  "players": "1",
+  "tags": ["2D + first person", "40 levels", "4 bosses", "6 difficulties", "gamepad"],
+  "command": "raccoonrally",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "scores",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "A D / ← →", "action": "Run (steer in first person)" },
+    { "keys": "W S / ↑ ↓", "action": "Climb, sneak (throttle, brake)" },
+    { "keys": "Space", "action": "Jump" },
+    { "keys": "J", "action": "Attack" },
+    { "keys": "K", "action": "Special move" },
+    { "keys": "E", "action": "Hide, search, use" },
+    { "keys": "Esc / P", "action": "Pause" }
+  ],
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "KeyK",
+    "x": "KeyJ",
+    "y": "KeyE",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/raccoonrally",
+    "build": "make build",
+    "install": ["bin/raccoonrally:raccoonrally"]
+  },
+  "translations": {
+    "sv": {
+      "tagline": "Lömska tvättbjörnar, snodda snacks, totalt kaos",
+      "description": "Åtta väldigt olika tvättbjörnar plundrar trädgårdar, bagerier och soptunnor medan människorna är på jobbet: 40 banor med snacksstölder, gängslagsmål, race, joyrides i förstapersonsvy, ätartävlingar och danstävlingar, en boss var tionde bana och megabossen RoboSoparen 9000. Sex svårighetsgrader från Superlätt till Vansinnig.",
+      "genre": "Plattformsspel / förstapersonsvy",
+      "players": "1",
+      "tags": ["2D + förstapersonsvy", "40 banor", "4 bossar", "6 svårighetsgrader", "handkontroll"],
+      "controls": [
+        { "keys": "A D / ← →", "action": "Spring (styr i förstapersonsvy)" },
+        { "keys": "W S / ↑ ↓", "action": "Klättra, smyg (gasa, bromsa)" },
+        { "keys": "Mellanslag", "action": "Hoppa" },
+        { "keys": "J", "action": "Attack" },
+        { "keys": "K", "action": "Specialattack" },
+        { "keys": "E", "action": "Göm dig, leta, använd" },
+        { "keys": "Esc / P", "action": "Paus" }
+      ]
+    }
+  }
+}

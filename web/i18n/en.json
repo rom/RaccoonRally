@@ -15,7 +15,6 @@
   "ui.on": "On",
   "ui.off": "Off",
   "demo.banner": "DEMO · press any button to play",
-
   "chars.title": "Pick your raccoon",
   "chars.go": "Let's roll!",
   "stat.speed": "Speed",
@@ -25,7 +24,6 @@
   "stat.stamina": "Stamina",
   "stat.handling": "Driving",
   "stat.special": "Special move",
-
   "persona.rocco.name": "Rocco",
   "persona.rocco.title": "The Boss of the Bins",
   "persona.rocco.bio": "Wears a fedora he found on a scarecrow and a gold chain that is actually a bathtub plug. Plans every heist on the back of a pizza box. Has never once followed the plan.",
@@ -58,7 +56,6 @@
   "persona.nori.title": "The Trash Ninja",
   "persona.nori.bio": "Trained for nine years under a wise old possum. Moves like a shadow, fights like a tornado and bows politely before raiding your barbecue.",
   "persona.nori.quip": "The way of the bin is silent. Mostly.",
-
   "special.tailwhip": "Tail Whip – a spinning tail smack that knocks back everything around you",
   "special.dash": "Turbo Dash – a burst of speed that zooms through enemies",
   "special.bellyflop": "Belly Flop – jump and land with a shockwave (use in the air)",
@@ -67,24 +64,20 @@
   "special.knit": "Yarn Net – throws a knitted net that tangles up enemies",
   "special.squeeze": "Squeeze – become tiny-flat for a moment: slip past anyone, never get stuck",
   "special.tornado": "Tornado Kick – a spinning flurry that hits everything near you",
-
   "gang.swamp": "Swamp Rats",
   "gang.dukes": "Dumpster Dukes",
   "gang.uptown": "Uptown Bandits",
   "gang.alley": "Alley Cats (not actual cats)",
-
   "boss.brutus": "BRUTUS the Bulldog",
   "boss.gary": "GARY from the HOA",
   "boss.tony": "BIG TONY, King of the Dump",
   "boss.robosweeper": "The ROBOSWEEPER 9000 (and the Mayor)",
-
   "diff.super-easy": "Super easy",
   "diff.easy": "Easy",
   "diff.normal": "Normal",
   "diff.hard": "Hard",
   "diff.super-hard": "Super hard",
   "diff.insane": "Insane",
-
   "env.woods": "Woods",
   "env.backyard": "Backyard",
   "env.dump": "City dump",
@@ -92,7 +85,6 @@
   "env.city": "Downtown",
   "env.parking": "Parking lot",
   "env.school": "Behind the school",
-
   "mission.loot": "Snack heist",
   "mission.stuck": "Sticky situation",
   "mission.chaos": "Total chaos",
@@ -106,17 +98,14 @@
   "mission.flee": "Getaway",
   "mission.eatoff": "Eating contest",
   "mission.rhythm": "Dance-off",
-
   "badge.2d": "2D",
   "badge.fpv": "First person",
   "badge.mini": "Mini-game",
   "badge.boss": "BOSS",
   "badge.mega": "MEGA BOSS",
-
   "map.title": "Level map",
   "map.help": "Finish a level to unlock the next one. Every 10th level is a boss.",
   "map.best": "Best score",
-
   "brief.go": "GO!",
   "tip.loot": "Grab the snacks, then reach the exit. Sneak with ↓ to stay quiet, hide in bushes and bins with {interact}.",
   "tip.stuck": "Pet doors, jars and vending machines are tempting… if you get stuck, mash ← → to wiggle free!",
@@ -129,12 +118,10 @@
   "tip.fpv": "Steer with ← →, ↑ for full speed, ↓ to brake. Dodge stuff, grab snacks. On foot you can jump with {jump}.",
   "tip.eatoff": "Alternate {attack} and {jump} to chomp. Drink soda with {interact} before your belly is full!",
   "tip.rhythm": "Hit the arrows when they reach the line. Use ← ↓ ↑ → in time with the music.",
-
   "pause.title": "Paused",
   "pause.resume": "Resume",
   "pause.restart": "Restart level",
   "pause.quit": "Quit to menu",
-
   "hud.hp": "Health",
   "hud.stamina": "Stamina",
   "hud.speed": "Speed",
@@ -163,7 +150,6 @@
   "hud.full": "Belly",
   "hud.you": "You",
   "hud.rival": "Rival",
-
   "hint.move": "Move with ← → (or A / D).",
   "hint.jump": "Jump with Space. Hold it to jump higher.",
   "hint.food": "Snacks! Walk over food to grab it.",
@@ -172,7 +158,6 @@
   "hint.climb": "Trees and drainpipes: press ↑ to climb.",
   "hint.attack": "J to whack, K for your special move.",
   "hint.exit": "Got enough snacks? Head for the exit sign!",
-
   "msg.roomba": "Free ride!",
   "msg.roombawake": "The vacuum is awake!",
   "msg.tired": "Too tired…",
@@ -204,7 +189,6 @@
   "msg.stuffed": "STUFFED!",
   "msg.drink": "Glug glug!",
   "msg.gamepad": "Gamepad connected!",
-
   "mini.eatoff.banner": "THE GREAT EAT-OFF",
   "mini.eatoff.help": "Mash {a} and {b} to chomp, {c} to drink soda",
   "mini.rhythm.help": "Press ← ↓ ↑ → as the arrows reach the line",
@@ -217,7 +201,6 @@
   "mini.miss": "MISS",
   "mini.oops": "OOPS",
   "mini.combo": "combo",
-
   "res.win": "LEVEL CLEARED!",
   "res.lose": "Busted!",
   "res.lose.timeout": "Out of time!",
@@ -247,7 +230,6 @@
   "res.replay": "Play again",
   "res.retry": "Try again",
   "res.continue": "Continue",
-
   "name.title": "New score!",
   "name.prompt": "Enter your name for the Top 10:",
   "name.label": "Name",
@@ -256,7 +238,6 @@
   "name.invalid": "1–16 letters, digits, spaces or . - _ '",
   "name.sending": "Sending…",
   "name.error": "Could not reach the server – saved locally.",
-
   "top.title": "Top 10",
   "top.all": "All",
   "top.empty": "No scores yet. Be the first legend!",
@@ -266,7 +247,6 @@
   "top.raccoon": "Raccoon",
   "top.diff": "Difficulty",
   "top.date": "Date",
-
   "set.tab.game": "Game",
   "set.tab.video": "Display",
   "set.tab.audio": "Sound",
@@ -306,7 +286,6 @@
   "theme.high-contrast": "High contrast",
   "lang.en": "English",
   "lang.sv": "Svenska",
-
   "act.left": "Left",
   "act.right": "Right",
   "act.up": "Up / climb",
@@ -316,7 +295,6 @@
   "act.special": "Special",
   "act.interact": "Interact",
   "act.pause": "Pause",
-
   "help.tab.controls": "Controls",
   "help.tab.missions": "Missions",
   "help.tab.raccoons": "Raccoons",
@@ -360,7 +338,6 @@
   "help.tip.8": "Leave the game on the title screen and the raccoons will play a demo by themselves.",
   "help.about": "Raccoon Rally is a free, open-source browser game about sneaky raccoons. All graphics, music and sound are generated in your browser by code.",
   "help.online": "Open the full online help",
-
   "film.skip": "Press a button to skip",
   "film.intro.1": "Lower Pinewood. 7:42 in the morning. The humans are going to work…",
   "film.intro.2": "…and so are the raccoons.",
@@ -379,7 +356,6 @@
   "film.end.2": "That night, the raccoons held the biggest feast the woods had ever seen.",
   "film.end.3": "And the next morning, the humans went to work. As usual. And so did the raccoons.",
   "film.end.thanks": "Thanks for playing! You are the Raccoon Rally champion.",
-
   "level.1.title": "Breakfast in the Woods",
   "level.1.brief": "Campers left their picnic unattended. Learn the ropes: grab 6 snacks and head for the den.",
   "level.2.title": "The Swamp Dash",
@@ -459,5 +435,6 @@
   "level.39.title": "Chase the Mayor's Limo",
   "level.39.brief": "The Mayor is fleeing to the RoboSweeper lab. Catch the limo in a golf cart!",
   "level.40.title": "MEGA BOSS: RoboSweeper 9000",
-  "level.40.brief": "The Mayor's giant cleaning robot wants to sweep every raccoon out of town. Smash it to scrap!"
+  "level.40.brief": "The Mayor's giant cleaning robot wants to sweep every raccoon out of town. Smash it to scrap!",
+  "msg.rotate": "Tip: turn your device sideways for a bigger view."
 }

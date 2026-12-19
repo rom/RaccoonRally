@@ -15,7 +15,6 @@
   "ui.on": "På",
   "ui.off": "Av",
   "demo.banner": "DEMO · tryck på valfri knapp för att spela",
-
   "chars.title": "Välj din tvättbjörn",
   "chars.go": "Kör hårt!",
   "stat.speed": "Fart",
@@ -25,7 +24,6 @@
   "stat.stamina": "Ork",
   "stat.handling": "Körning",
   "stat.special": "Specialdrag",
-
   "persona.rocco.name": "Rocco",
   "persona.rocco.title": "Soptunnornas gudfader",
   "persona.rocco.bio": "Bär en fedora han hittade på en fågelskrämma och en guldkedja som egentligen är en badkarspropp. Planerar varje kupp på baksidan av en pizzakartong. Har aldrig någonsin följt planen.",
@@ -58,7 +56,6 @@
   "persona.nori.title": "Soporninjan",
   "persona.nori.bio": "Tränade i nio år under en vis gammal pungråtta. Rör sig som en skugga, slåss som en tornado och bugar artigt innan grillen töms.",
   "persona.nori.quip": "Soptunnans väg är tyst. För det mesta.",
-
   "special.tailwhip": "Svanspisk – en snurrande svansdask som slår undan allt runt dig",
   "special.dash": "Turborusning – en fartexplosion som susar rakt igenom fiender",
   "special.bellyflop": "Magplask – hoppa och landa med en chockvåg (används i luften)",
@@ -67,24 +64,20 @@
   "special.knit": "Garnnät – kastar ett stickat nät som trasslar in fiender",
   "special.squeeze": "Klämmis – bli platt som en pannkaka en stund: smit förbi alla, fastna aldrig",
   "special.tornado": "Tornadospark – en snurrande virvel som träffar allt nära dig",
-
   "gang.swamp": "Träskråttorna",
   "gang.dukes": "Sophertigarna",
   "gang.uptown": "Villabanditerna",
   "gang.alley": "Gränd-katterna (inte riktiga katter)",
-
   "boss.brutus": "BRUTUS bulldoggen",
   "boss.gary": "GARY från samfälligheten",
   "boss.tony": "STORE TONY, Soptippens kung",
   "boss.robosweeper": "ROBOSOPAREN 9000 (och borgmästaren)",
-
   "diff.super-easy": "Superlätt",
   "diff.easy": "Lätt",
   "diff.normal": "Normal",
   "diff.hard": "Svår",
   "diff.super-hard": "Supersvår",
   "diff.insane": "Vansinnig",
-
   "env.woods": "Skogen",
   "env.backyard": "Trädgården",
   "env.dump": "Soptippen",
@@ -92,7 +85,6 @@
   "env.city": "Centrum",
   "env.parking": "Parkeringen",
   "env.school": "Bakom skolan",
-
   "mission.loot": "Snackskupp",
   "mission.stuck": "Klibbigt läge",
   "mission.chaos": "Totalt kaos",
@@ -106,17 +98,14 @@
   "mission.flee": "Flykt",
   "mission.eatoff": "Ättävling",
   "mission.rhythm": "Dansduell",
-
   "badge.2d": "2D",
   "badge.fpv": "Förstaperson",
   "badge.mini": "Minispel",
   "badge.boss": "BOSS",
   "badge.mega": "MEGABOSS",
-
   "map.title": "Bankarta",
   "map.help": "Klara en bana för att låsa upp nästa. Var tionde bana är en boss.",
   "map.best": "Bästa poäng",
-
   "brief.go": "KÖR!",
   "tip.loot": "Ta snacksen och spring till utgången. Smyg med ↓ för att vara tyst, göm dig i buskar och tunnor med {interact}.",
   "tip.stuck": "Kattluckor, burkar och godisautomater är frestande… sitter du fast, hamra ← → för att vicka dig loss!",
@@ -129,12 +118,10 @@
   "tip.fpv": "Styr med ← →, ↑ för full fart, ↓ för att bromsa. Undvik saker, ta snacks. Till fots hoppar du med {jump}.",
   "tip.eatoff": "Växla mellan {attack} och {jump} för att mumsa. Drick läsk med {interact} innan magen är full!",
   "tip.rhythm": "Träffa pilarna när de når linjen. Använd ← ↓ ↑ → i takt med musiken.",
-
   "pause.title": "Paus",
   "pause.resume": "Fortsätt",
   "pause.restart": "Börja om banan",
   "pause.quit": "Till menyn",
-
   "hud.hp": "Hälsa",
   "hud.stamina": "Ork",
   "hud.speed": "Fart",
@@ -163,7 +150,6 @@
   "hud.full": "Mage",
   "hud.you": "Du",
   "hud.rival": "Rival",
-
   "hint.move": "Gå med ← → (eller A / D).",
   "hint.jump": "Hoppa med Space. Håll in för att hoppa högre.",
   "hint.food": "Snacks! Gå över maten för att ta den.",
@@ -172,7 +158,6 @@
   "hint.climb": "Träd och stuprör: tryck ↑ för att klättra.",
   "hint.attack": "J för att dänga till, K för ditt specialdrag.",
   "hint.exit": "Fått nog med snacks? Sikta på utgångsskylten!",
-
   "msg.roomba": "Gratis skjuts!",
   "msg.roombawake": "Dammsugaren är vaken!",
   "msg.tired": "För trött…",
@@ -204,7 +189,6 @@
   "msg.stuffed": "PROPPMÄTT!",
   "msg.drink": "Klunk klunk!",
   "msg.gamepad": "Handkontroll ansluten!",
-
   "mini.eatoff.banner": "DEN STORA ÄTTÄVLINGEN",
   "mini.eatoff.help": "Hamra {a} och {b} för att mumsa, {c} för att dricka läsk",
   "mini.rhythm.help": "Tryck ← ↓ ↑ → när pilarna når linjen",
@@ -217,7 +201,6 @@
   "mini.miss": "MISS",
   "mini.oops": "HOPPSAN",
   "mini.combo": "kombo",
-
   "res.win": "BANAN KLARAD!",
   "res.lose": "Påkommen!",
   "res.lose.timeout": "Tiden är slut!",
@@ -247,7 +230,6 @@
   "res.replay": "Spela igen",
   "res.retry": "Försök igen",
   "res.continue": "Fortsätt",
-
   "name.title": "Nytt rekord!",
   "name.prompt": "Skriv ditt namn för Topp 10:",
   "name.label": "Namn",
@@ -256,7 +238,6 @@
   "name.invalid": "1–16 bokstäver, siffror, mellanslag eller . - _ '",
   "name.sending": "Skickar…",
   "name.error": "Kunde inte nå servern – sparat lokalt.",
-
   "top.title": "Topp 10",
   "top.all": "Alla",
   "top.empty": "Inga poäng än. Bli den första legenden!",
@@ -266,7 +247,6 @@
   "top.raccoon": "Tvättbjörn",
   "top.diff": "Svårighet",
   "top.date": "Datum",
-
   "set.tab.game": "Spel",
   "set.tab.video": "Bild",
   "set.tab.audio": "Ljud",
@@ -306,7 +286,6 @@
   "theme.high-contrast": "Hög kontrast",
   "lang.en": "English",
   "lang.sv": "Svenska",
-
   "act.left": "Vänster",
   "act.right": "Höger",
   "act.up": "Upp / klättra",
@@ -316,7 +295,6 @@
   "act.special": "Special",
   "act.interact": "Interagera",
   "act.pause": "Paus",
-
   "help.tab.controls": "Kontroller",
   "help.tab.missions": "Uppdrag",
   "help.tab.raccoons": "Tvättbjörnar",
@@ -360,7 +338,6 @@
   "help.tip.8": "Lämna spelet på titelskärmen så spelar tvättbjörnarna en demo helt själva.",
   "help.about": "Raccoon Rally är ett gratis webbläsarspel med öppen källkod om lömska tvättbjörnar. All grafik, musik och ljud skapas med kod direkt i din webbläsare.",
   "help.online": "Öppna hela onlinehjälpen",
-
   "film.skip": "Tryck på en knapp för att hoppa över",
   "film.intro.1": "Nedre Tallskogen. Klockan 7:42 på morgonen. Människorna åker till jobbet…",
   "film.intro.2": "…och det gör tvättbjörnarna också.",
@@ -379,7 +356,6 @@
   "film.end.2": "Den natten höll tvättbjörnarna det största kalas skogen någonsin skådat.",
   "film.end.3": "Och nästa morgon åkte människorna till jobbet. Som vanligt. Och det gjorde tvättbjörnarna också.",
   "film.end.thanks": "Tack för att du spelade! Du är Raccoon Rally-mästare.",
-
   "level.1.title": "Frukost i skogen",
   "level.1.brief": "Campare lämnade sin picknick obevakad. Lär dig grunderna: ta 6 snacks och spring hem till lyan.",
   "level.2.title": "Träskrusningen",
@@ -459,5 +435,6 @@
   "level.39.title": "Jaga borgmästarens limo",
   "level.39.brief": "Borgmästaren flyr till Robosoparens labb. Fånga limon med en golfbil!",
   "level.40.title": "MEGABOSS: Robosoparen 9000",
-  "level.40.brief": "Borgmästarens jättelika städrobot vill sopa ut varenda tvättbjörn ur stan. Slå den till skrot!"
+  "level.40.brief": "Borgmästarens jättelika städrobot vill sopa ut varenda tvättbjörn ur stan. Slå den till skrot!",
+  "msg.rotate": "Tips: vrid enheten på tvären för större bild."
 }

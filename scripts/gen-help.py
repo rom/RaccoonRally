@@ -1,5 +1,8 @@
-import json, re, html
-W='/home/user/RaccoonRally/web/'
+#!/usr/bin/env python3
+# Generates web/help/index.html (the bilingual online manual) from the i18n
+# files and the level table. Run from anywhere: python3 scripts/gen-help.py
+import json, re, html, os
+W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','web')+os.sep
 en=json.load(open(W+'i18n/en.json')); sv=json.load(open(W+'i18n/sv.json'))
 src=open(W+'js/game/levels.js').read()
 levels=[(int(n),env,view,typ) for n,env,view,typ in re.findall(r"L\((\d+), '(\w+)', '(\w+)', '(\w+)'",src)]
