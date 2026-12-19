@@ -538,7 +538,7 @@ function onEnd(won) {
     $('#res-text').textContent = levelName(L.n);
     const tr = (k, v, cls) => el('tr', { class: cls || '' }, el('td', { text: t(k) }), el('td', { text: fmt(v) }));
     $('#res-table').append(tr('win.score', g.score - tb - hb), tr('win.time', tb), tr('win.hearts', hb), tr('win.total', app.run.score, 'total'));
-    $('#res-xp').append(el('div', { text: t('win.xp', { xp: fmt(res.gainedXp) }) }), el('div', { text: t('win.levelup') }), res.rankUp ? el('div', { text: t('win.rankup', { rank: t(res.rankUp) }) }) : null);
+    $('#res-xp').append(el('div', { text: t('win.xp', { xp: fmt(res.gainedXp) }) }), el('div', { text: t('win.levelup') }), ...(res.rankUp ? [el('div', { text: t('win.rankup', { rank: t(res.rankUp) }) })] : []));
     if (res.rankUp) setTimeout(() => audio.sfx('levelup'), 900);
     if (L.n >= MAX_LEVEL) {
       app.run.level = MAX_LEVEL + 1;
@@ -808,7 +808,9 @@ function resize() {
   const q = S.QUALITY[S.get('quality')] || 1;
   const dpr = Math.min(window.devicePixelRatio || 1, 3) * q;
   let w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-  const max = 3840 * 2160 * (q > 1 ? 1 : 0.75);
+  // pixel budget per quality: vector art scales up cleanly, so big TVs
+  // render at a lower resolution unless Ultra is chosen
+  const max = { low: 1280 * 720, medium: 1920 * 1080, high: 2560 * 1440, ultra: 3840 * 2160 }[S.get('quality')] || 2560 * 1440;
   if (w * h > max) { const k = Math.sqrt(max / (w * h)); w = Math.round(w * k); h = Math.round(h * k); }
   if (w !== lastW || h !== lastH) {
     canvas.width = w; canvas.height = h;
@@ -936,7 +938,10 @@ async function boot() {
   setLang(S.get('lang') || detectLang());
   applyDom();
   cfg = { ...cfg, ...(await getConfig()) };
-  if (!S.get('theme') || S.get('theme') === 'classic') document.body.dataset.theme = cfg.defaultTheme || 'classic';
+  // server defaults for whatever the player has not chosen yet
+  if (!S.isSet('theme') && cfg.defaultTheme) S.get().theme = cfg.defaultTheme;
+  if (!S.isSet('music') && typeof cfg.musicVolume === 'number') S.get().music = cfg.musicVolume;
+  if (!S.isSet('sfx') && typeof cfg.sfxVolume === 'number') S.get().sfx = cfg.sfxVolume;
   applySettings();
   setupTouch($('#touch'));
   resize();

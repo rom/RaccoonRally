@@ -33,7 +33,7 @@ body[data-theme="high-contrast"] { --bg: #000; --bg2: #000; --panel: #000; --pan
 
 /* --- base ----------------------------------------------------------------------- */
 * { box-sizing: border-box; }
-html { font-size: clamp(12px, 0.55rem + 0.95vmin, 46px); height: 100%; -webkit-text-size-adjust: 100%; }
+html { font-size: clamp(12px, 2vmin, 76px); height: 100%; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; height: 100%; overflow: hidden; color: var(--text);
   background: radial-gradient(ellipse at 50% 20%, var(--bg2), var(--bg) 70%);

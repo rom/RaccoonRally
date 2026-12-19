@@ -171,7 +171,7 @@ function introShots(hero) {
         ctx.scale(st.s * 1.6, st.s * 1.6);
         drawLaserDot(ctx, T, '#ff2a3a', 1.2);
         ctx.restore();
-        st.put(520, 330, 1.45, (c) => drawHuman(c, PEOPLE.kid, { action: 'point', holding: 'pointer', t: T, aim: -0.6, mood: 'happy' }));
+        st.put(520, 330, 1.45, (c) => drawHuman(c, PEOPLE.kid, { action: 'point', holding: 'pointer', t: T, aim: 2.1, mood: 'happy' }));
         st.put(1150, 420, 1.5, (c) => { const look = u < 0.4; drawCat(c, hero, { action: look ? 'sit' : 'crouch', t: T, mood: 'hunt', lookAt: clamp((p.x - w * 0.6) / w * 2, -1, 1) }); });
         st.done();
       },
@@ -405,4 +405,28 @@ export class Film {
     }
     ctx.restore();
   }
+}
+
+/** A poster: cats chasing the dot under the logo (arcade cover, README). */
+export function drawCover(ctx, w, h, T = 2.3) {
+  const st = stage(ctx, 'bedroom', w, h, 3, { zoom: 1.12, fx: 0.5, fy: 0.52 });
+  const dot = st.wallAt(1230, 390);
+  st.put(330, 360, 1.5, (c) => drawHuman(c, PEOPLE.girl, { action: 'point', holding: 'pointer', t: T, aim: 2.0, mood: 'happy' }));
+  st.put(1500, 300, 1.1, (c) => { c.scale(-1, 1); drawCat(c, breedSpec('tuxedo', { collar: '#43aa8b', hat: 'bow', hatColor: '#ff70a6' }), { action: 'startled', t: T }); });
+  st.put(780, 560, 1.45, (c) => drawCat(c, breedSpec('siamese', { collar: '#9b5de5' }), { action: 'sprint', t: T, walk: 3.1, mood: 'hunt' }));
+  st.put(1080, 640, 1.6, (c) => { c.translate(0, -120); drawCat(c, breedSpec('ginger', { collar: '#e63946' }), { action: 'pounce', t: T, vz: 200, mood: 'hunt' }); });
+  st.put(1420, 700, 1.35, (c) => { c.scale(-1, 1); drawCat(c, breedSpec('calico', { kitten: true, hat: 'party', hatColor: '#ffd54a' }), { action: 'run', t: T, walk: 2, mood: 'happy' }); });
+  st.done();
+  ctx.save();
+  ctx.translate(dot.x, dot.y);
+  ctx.scale(st.s * 2.2, st.s * 2.2);
+  drawLaserDot(ctx, T, '#ff2a3a', 1.3);
+  ctx.restore();
+  vignette(ctx, w, h, 0.45);
+  const size = clamp(Math.min(w * 0.12, h * 0.17), 30, 300);
+  ctx.save();
+  ctx.translate(w * 0.5, h * 0.2);
+  ctx.rotate(-0.04);
+  outlinedText(ctx, 'LASER CATS', 0, 0, size, '#ffd54a', '#2a1630');
+  ctx.restore();
 }

@@ -46,12 +46,14 @@ export const QUALITY = { low: 0.6, medium: 0.85, high: 1, ultra: 1.5 };
 export const COLLARS = ['#e63946', '#2a9df4', '#43aa8b', '#f9c74f', '#9b5de5', '#ff70a6', '#f3722c', '#222222'];
 export const HATS = ['none', 'bow', 'party', 'bandana', 'shades', 'crown'];
 
+let stored = {};
 let state = load();
 const listeners = new Set();
 
 function load() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { s = {}; }
+  stored = s;
   const out = { ...DEFAULTS, ...s };
   out.keys = { ...DEFAULT_KEYS, ...(s.keys || {}) };
   return out;
@@ -63,8 +65,12 @@ function save() {
 
 export function get(k) { return k ? state[k] : state; }
 
+/** True when the player has chosen this setting (not just the default). */
+export function isSet(k) { return Object.prototype.hasOwnProperty.call(stored, k); }
+
 export function set(k, v) {
   state[k] = v;
+  stored[k] = v;
   save();
   listeners.forEach((fn) => fn(k, v));
 }

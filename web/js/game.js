@@ -162,8 +162,13 @@ export class Game {
   newMouse(x, y) {
     let s = { x, y };
     if (x === undefined) {
-      // out of a mouse hole in the wall
-      s = { x: this.rand(150, W - 150), y: 70 };
+      // out of a mouse hole in the wall (not behind furniture)
+      s = null;
+      for (let k = 0; k < 30 && !s; k++) {
+        const hx = this.rand(150, W - 150);
+        if (!this.props.some((p) => p.solid && hx > p.x - p.w / 2 - 30 && hx < p.x + p.w / 2 + 30 && 70 > p.y - p.d / 2 - 30 && 70 < p.y + p.d / 2 + 30)) s = { x: hx, y: 70 };
+      }
+      if (!s) s = this.freeSpot();
     }
     return { kind: 'mouse', x: s.x, y: s.y, z: 0, a: this.rand(0, TAU), speed: 150 * this.diff.speed, kindName: this.r() < 0.12 ? 'gold' : this.r() < 0.4 ? 'white' : 'grey', t0: this.rand(0, 3), turn: 0, broken: 0 };
   }
@@ -475,8 +480,12 @@ export class Game {
     const p = this.player;
     if (p.stamina < 12) { this.emit('sfx', { id: 'nope' }); return; }
     // a swat if something breakable is right next to us on the same level
-    const near = this.items.find((it) => it.state === 'rest' && Math.abs(it.x - p.x) < 60 && Math.abs(it.y - p.y) < 40 && Math.abs(it.z - p.z) < 30);
-    if (near && p.onProp) {
+    // on the same surface, or standing on the floor right in front of a low
+    // one (a paw reaches about 60 units up)
+    const near = this.items.find((it) => it.state === 'rest' && Math.abs(it.x - p.x) < 60 && (
+      (p.onProp && Math.abs(it.y - p.y) < 40 && Math.abs(it.z - p.z) < 30) ||
+      (!p.onProp && !p.air && it.z - p.z <= 62 && p.y > it.prop.y && p.y - (it.prop.y + it.prop.d / 2) < 45)));
+    if (near) {
       p.action = 'swat';
       p.actionT = 0;
       p.stamina -= 4;
@@ -490,6 +499,26 @@ export class Game {
     p.vx = (dir[0] / dl) * 560 * power;
     p.vy = (dir[1] / dl) * 420 * power;
     p.vz = 600 * Math.min(1.35, power);
+    // aim assist: if something to catch lies roughly where we are pouncing,
+    // shorten (never lengthen) the leap so that we land on it
+    const T = (2 * p.vz) / G;
+    const ux = dir[0] / dl, uy = dir[1] / dl;
+    let tgt = null, td = Infinity;
+    const cand = (e, vx = 0, vy = 0) => {
+      const ex = e.x + vx * T * 0.8 - p.x, ey = e.y + vy * T * 0.8 - p.y, ed = Math.hypot(ex, ey);
+      if (ed < 20 || ed > 470) return;
+      if ((ex * ux + ey * uy) / ed < 0.55) return;
+      if (ed < td) { td = ed; tgt = { x: ex, y: ey }; }
+    };
+    for (const m of this.mice) if (!m.broken) cand(m, Math.cos(m.a) * m.speed, Math.sin(m.a) * m.speed * 0.8);
+    for (const l of this.lasers) if (l.off <= 0 && (l.z || 0) < 60) cand(l);
+    for (const r of this.rivals) if (r.yarn) cand(r, r.vx || 0, r.vy || 0);
+    for (const d of this.dogs) if (!d.gone) cand(d, d.vx || 0, d.vy || 0);
+    for (const m of this.minions) cand(m);
+    if (tgt) {
+      const k = Math.min(1, Math.hypot(tgt.x / (560 * power * T), tgt.y / (420 * power * T)));
+      if (k < 1) { p.vx = tgt.x / T; p.vy = tgt.y / T; }
+    }
     p.air = true;
     p.onProp = null;
     p.action = 'pounce';
@@ -1307,7 +1336,19 @@ export class Game {
     if (need('mouse')) this.mice.forEach((m) => !m.broken && consider(m, 'mouse'));
     if (need('dog')) this.dogs.forEach((d) => d.mode !== 'leave' && consider(d, 'dog'));
     if (need('rival')) this.rivals.forEach((r) => r.yarn && consider(r, 'rival'));
-    if (need('mischief')) this.items.forEach((i) => i.state === 'rest' && consider({ x: i.x, y: i.prop.y + i.prop.d / 2 + 30, item: i }, 'item'));
+    if (need('mischief')) {
+      this.items.forEach((i) => {
+        if (i.state !== 'rest') return;
+        // on its table already: walk up to it; else line up in front of it
+        if (p.onProp === i.prop) consider({ x: i.x - p.face * 30, y: i.y, item: i, on: true }, 'item');
+        else if (i.z <= 60) consider({ x: i.x, y: Math.min(D - 30, i.prop.y + i.prop.d / 2 + 22), item: i, on: true }, 'item');
+        else {
+          // line up on the side of the table we are on, then dash across it
+          const back = p.y < i.prop.y && i.y - 150 > 50;
+          consider({ x: i.x, y: back ? i.y - 150 : Math.min(D - 30, i.y + 150), item: i }, 'item');
+        }
+      });
+    }
     if (need('trick')) this.humans.forEach((h) => h.request && consider({ x: h.x, y: h.y + 110 }, 'trick'));
     if (need('treat')) this.treats.forEach((t) => !t.got && consider(t, 'treat'));
     if (need('kitten')) {
@@ -1339,9 +1380,25 @@ export class Game {
       }
     }
     if (!best) { best = { x: W / 2, y: D / 2 }; kind = 'idle'; }
+    // lead moving targets a little
+    if (kind === 'mouse' && !best.broken) {
+      const lead = Math.min(0.45, bd / 700);
+      best = { x: best.x + Math.cos(best.a) * best.speed * lead, y: best.y + Math.sin(best.a) * best.speed * 0.8 * lead };
+    } else if ((kind === 'dog' || kind === 'rival') && best.vx !== undefined) {
+      const lead = Math.min(0.4, bd / 700);
+      best = { x: best.x + best.vx * lead, y: best.y + (best.vy || 0) * lead };
+    }
     const dx = best.x - p.x, dy = best.y - p.y, dl = Math.hypot(dx, dy) || 1;
     if (dl > 20) { inp.mx = dx / dl; inp.my = dy / dl; }
-    inp.sprint = dl > 260 && p.stamina > p.staminaMax * 0.45;
+    inp.sprint = (dl > 260 || (kind === 'mouse' && dl < 320)) && p.stamina > p.staminaMax * 0.45;
+    // stuck behind furniture? take a detour for a moment
+    const ap = this._ap || (this._ap = { x: p.x, y: p.y, t: 0, detour: 0, dx: 0, dy: 0 });
+    ap.t += 1 / 60;
+    if (ap.t > 1.5) {
+      if (Math.hypot(p.x - ap.x, p.y - ap.y) < 40 && dl > 60 && !p.air) { ap.detour = 0.9; const a = Math.atan2(dy, dx) + (Math.random() < 0.5 ? 1.6 : -1.6); ap.dx = Math.cos(a); ap.dy = Math.sin(a); }
+      ap.x = p.x; ap.y = p.y; ap.t = 0;
+    }
+    if (ap.detour > 0) { ap.detour -= 1 / 60; inp.mx = ap.dx; inp.my = ap.dy; }
     // avoid hazards: sidestep the vacuum and cucumbers
     for (const h of [...this.vacuums, ...this.cucumbers, ...this.minions]) {
       const hd = Math.hypot(h.x - p.x, h.y - p.y);
@@ -1359,14 +1416,28 @@ export class Game {
         inp.mx = (r.x - p.x) / ddl; inp.my = (r.y - p.y) / ddl;
       }
     }
+    // hop over a sweeping beam just before it reaches us
+    for (const bm of this.beams) {
+      if (p.air || bm.t < bm.warn - 0.15) continue;
+      const at = (tt) => bm.a0 + (bm.a1 - bm.a0) * clamp((tt - bm.warn) / bm.dur, 0, 1);
+      const ca = Math.atan2(p.y - bm.y, p.x - bm.x);
+      const norm = (v) => { while (v > Math.PI) v -= TAU; while (v < -Math.PI) v += TAU; return v; };
+      const d0 = norm(ca - at(bm.t)), d1 = norm(ca - at(bm.t + 0.22));
+      if ((d0 <= 0 && d1 >= 0) || (d0 >= 0 && d1 <= 0) || Math.abs(d1) < 0.06) { ringJump = true; inp.pounce = true; }
+    }
     if (ringJump) return inp;
     // keep stamina for jumping over shock rings
     if (this.boss && kind !== 'boss') inp.sprint = inp.sprint && p.stamina > 55;
     if (kind === 'trick' && dl < 140) { inp.trick = true; inp.mx = inp.my = 0; }
-    else if (kind === 'item' && dl < 60) inp.pounce = true;
+    else if (kind === 'item' && best.on && Math.abs(best.item.x - p.x) < 50 && dl < 40) { inp.pounce = true; }
+    else if (kind === 'item' && !best.on && dl < 34 && !p.air && p.stamina > 16) {
+      // dash into it from the front
+      const it = best.item, ex = it.x - p.x, ey = it.y - p.y, el = Math.hypot(ex, ey) || 1;
+      inp.mx = ex / el; inp.my = ey / el; inp.pounce = true;
+    }
     else if (kind === 'boss' && dl < 140) inp.pounce = p.z <= 0 && Math.random() < 0.5;
     else if (kind === 'evade') inp.sprint = p.stamina > 55;
-    else if (['laser', 'toy', 'mouse', 'dog', 'rival'].includes(kind) && dl < 150) inp.pounce = Math.random() < 0.25;
+    else if (['laser', 'toy', 'mouse', 'dog', 'rival'].includes(kind) && dl < (kind === 'mouse' || kind === 'rival' ? 380 : 150) && p.stamina > 30) inp.pounce = Math.random() < 0.25;
     if (kind === 'dog' && bd < 260 && Math.random() < 0.01) inp.meow = true;
     return inp;
   }

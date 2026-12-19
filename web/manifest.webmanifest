@@ -1,13 +1,13 @@
 {
   "name": "Laser Cats",
   "short_name": "Laser Cats",
-  "description": "A quirky feline tower defense: cat clans versus big-cat bosses across 40 levels.",
+  "description": "A quirky cat game: chase laser dots, toys, mice and dogs, do tricks for humans and cause mischief across 40 levels.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#2a1640",
-  "theme_color": "#2a1640",
+  "orientation": "any",
+  "background_color": "#2a1446",
+  "theme_color": "#2a1446",
   "icons": [
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
