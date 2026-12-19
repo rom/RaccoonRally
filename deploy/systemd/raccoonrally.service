@@ -1,0 +1,105 @@
+# systemd unit for the Raccoon Rally game server.
+# Install: scripts/install.sh   Exposure report: systemd-analyze security raccoonrally.service
+#
+# Defence in depth: systemd confines the service from the outside (below);
+# inside, the server confines itself once its sockets are bound (Landlock,
+# seccomp, no_new_privs, all capabilities dropped; see -sandbox).
+[Unit]
+Description=Raccoon Rally game server
+Documentation=file:///usr/local/share/doc/raccoonrally/USAGE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/raccoonrally -config /etc/raccoonrally/raccoonrally.json
+# SIGHUP re-reads the TLS certificate without dropping players
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+
+# --- identity --------------------------------------------------------------------
+DynamicUser=no
+User=raccoonrally
+Group=raccoonrally
+StateDirectory=raccoonrally
+StateDirectoryMode=0700
+ConfigurationDirectory=raccoonrally
+ConfigurationDirectoryMode=0750
+UMask=0077
+
+# --- capabilities ----------------------------------------------------------------
+# Only to bind ports below 1024 (e.g. "port": 443, "redirectHttpPort": 80).
+# The server drops it right after binding. For ports >= 1024 both lines may be
+# emptied ("CapabilityBoundingSet=").
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+SecureBits=noroot-locked
+
+# --- file system -----------------------------------------------------------------
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectProc=invisible
+ProcSubset=pid
+ReadWritePaths=/var/lib/raccoonrally
+ReadOnlyPaths=-/etc/raccoonrally
+InaccessiblePaths=-/root -/boot -/media -/mnt -/srv -/opt
+TemporaryFileSystem=/var/cache /var/log /var/spool
+# nothing may be executed except the server itself
+NoExecPaths=/
+ExecPaths=/usr/local/bin/raccoonrally
+
+# --- kernel ----------------------------------------------------------------------
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+KeyringMode=private
+PrivateIPC=yes
+# PrivateUsers=yes would be stronger but makes CAP_NET_BIND_SERVICE useless;
+# enable it when you listen on ports >= 1024 only.
+#PrivateUsers=yes
+
+# --- namespaces / network --------------------------------------------------------
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Only the configured ports may be bound; adapt when you change "port" or
+# "redirectHttpPort".
+SocketBindDeny=any
+SocketBindAllow=tcp:80
+SocketBindAllow=tcp:443
+SocketBindAllow=tcp:8080
+# Example: serve the LAN only.
+#IPAddressDeny=any
+#IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
+
+# --- system calls ----------------------------------------------------------------
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap @module @clock
+# re-allow what the built-in sandbox uses to confine itself further
+SystemCallFilter=capset prctl seccomp landlock_create_ruleset landlock_add_rule landlock_restrict_self
+SystemCallErrorNumber=EPERM
+
+# --- resources -------------------------------------------------------------------
+LimitNOFILE=8192
+LimitCORE=0
+TasksMax=256
+MemoryMax=512M
+MemoryHigh=384M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

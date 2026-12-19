@@ -1,0 +1,32 @@
+## <summary>Raccoon Rally game server.</summary>
+
+########################################
+## <summary>
+##	Read the Raccoon Rally configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`raccoonrally_read_config',`
+	gen_require(`
+		type raccoonrally_etc_t;
+	')
+	read_files_pattern($1, raccoonrally_etc_t, raccoonrally_etc_t)
+')
+
+########################################
+## <summary>
+##	Read the Raccoon Rally score lists (e.g. for backups).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`raccoonrally_read_state',`
+	gen_require(`
+		type raccoonrally_var_lib_t;
+	')
+	files_search_var_lib($1)
+	read_files_pattern($1, raccoonrally_var_lib_t, raccoonrally_var_lib_t)
+')
