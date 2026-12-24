@@ -47,10 +47,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   padding: max(env(safe-area-inset-top), calc(var(--u)*0.8)) max(env(safe-area-inset-right), calc(var(--u)*0.8))
            max(env(safe-area-inset-bottom), calc(var(--u)*0.8)) max(env(safe-area-inset-left), calc(var(--u)*0.8));
   font-size: var(--u); }
-.screen.dim { background: rgba(5, 2, 15, 0.55); backdrop-filter: blur(3px); }
+.screen.dim { background: rgba(5, 2, 15, 0.55); backdrop-filter: blur(3px); padding-top: calc(50px + env(safe-area-inset-top)); /* room for the language flags */ }
 .panel { background: var(--panel); border: calc(var(--u)*.14) solid var(--panel-edge); border-radius: calc(var(--u)*1.1);
   box-shadow: 0 calc(var(--u)*.4) calc(var(--u)*1.6) var(--shadow), inset 0 0 calc(var(--u)*1.2) rgba(255,255,255,.04);
-  padding: calc(var(--u)*1.1) calc(var(--u)*1.4); max-width: min(96vw, calc(var(--u)*52)); max-height: 92vh; overflow: auto; }
+  padding: calc(var(--u)*1.1) calc(var(--u)*1.4); max-width: min(96vw, calc(var(--u)*52)); max-height: min(92vh, 100%); overflow: auto; }
 .panel.wide { width: min(96vw, calc(var(--u)*60)); max-width: min(96vw, calc(var(--u)*60)); }
 .panel h2 { margin: 0 0 calc(var(--u)*.6); font-size: calc(var(--u)*1.7); color: var(--accent); text-shadow: 0 .08em 0 var(--shadow); }
 .panel h3 { margin: calc(var(--u)*.8) 0 calc(var(--u)*.3); color: var(--accent2); font-size: calc(var(--u)*1.15); }
@@ -65,7 +65,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .menu { display: flex; flex-direction: column; gap: calc(var(--u)*.45); min-width: min(80vw, calc(var(--u)*16)); }
 .title-wrap { position: absolute; left: 0; right: 0; top: 6vh; display: flex; flex-direction: column; align-items: center; }
 .title-menu { position: absolute; right: max(4vw, env(safe-area-inset-right)); bottom: 8vh; }
-@media (max-aspect-ratio: 1/1) { .title-menu { right: auto; left: 50%; transform: translateX(-50%); bottom: 5vh; } .title-wrap { top: 4vh; } }
+@media (max-aspect-ratio: 1/1) { .title-menu { right: auto; left: 50%; transform: translateX(-50%); bottom: 5vh; } .title-wrap { top: max(4vh, calc(50px + env(safe-area-inset-top))); } }
 
 .btn { font: inherit; font-weight: 800; color: var(--text); background: linear-gradient(var(--btn-hi), var(--btn));
   border: calc(var(--u)*.12) solid var(--panel-edge); border-radius: calc(var(--u)*.7); padding: calc(var(--u)*.45) calc(var(--u)*1.1);
@@ -194,3 +194,7 @@ input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: var(--accent);
 /* narrow / portrait screens: let the HUD wrap and keep clear of the pause button */
 #hud .hud-top { flex-wrap: wrap; right: calc(max(env(safe-area-inset-right), 2vmin) + min(13vmin, 100px)); }
 @media (max-aspect-ratio: 1/1) { #hud { font-size: calc(var(--u) * 0.85); } .meter { width: calc(var(--u) * 5.5); } }
+
+/* the language flags have the top right corner while a screen is open */
+#stage:has(#ui > *) #tpause { visibility: hidden; }
+#stage:has(#ui > *) #hud .hud-top { right: max(calc(max(env(safe-area-inset-right), 2vmin) + min(13vmin, 100px)), calc(90px + env(safe-area-inset-right))); }

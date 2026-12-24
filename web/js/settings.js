@@ -12,7 +12,7 @@ export const DEFAULT_KEYS = {
 export const THEMES = ['classic', 'night', 'neon', 'forest', 'high-contrast'];
 
 const DEFAULTS = {
-  lang: null, difficulty: null, music: null, sfx: null, theme: null, accent: '',
+  lang: null /* follow the browser */, difficulty: null, music: null, sfx: null, theme: null, accent: '',
   quality: 'auto', shake: true, fps: false, touch: 'auto', subtitles: true, reducedFlashes: false,
   keys: null, playerName: '',
 };
@@ -27,7 +27,6 @@ export const store = {
   profile: null,
   init(server) {
     const s = load('rr.settings', DEFAULTS);
-    if (!s.lang) s.lang = (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : (server.defaultLanguage || 'en');
     if (!s.difficulty) s.difficulty = server.defaultDifficulty || 'normal';
     if (s.music == null) s.music = (server.musicVolume ?? 70) / 100;
     if (s.sfx == null) s.sfx = (server.sfxVolume ?? 80) / 100;

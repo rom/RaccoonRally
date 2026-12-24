@@ -7,6 +7,7 @@ import { t, getLang, LANGS } from './i18n.js';
 import { store, ACTIONS, THEMES, keyLabel } from './settings.js';
 import { input } from './input.js';
 import { audio } from './audio.js';
+import { mountFlags, showFlags } from './langflags.js';
 import { LEVELS, DIFF_ORDER, DIFFICULTIES } from './game/levels.js';
 import { PERSONAS, PERSONA } from './game/personas.js';
 import { drawRaccoon } from './art/raccoon.js';
@@ -14,10 +15,15 @@ import { drawRaccoon } from './art/raccoon.js';
 const $ = (s) => document.querySelector(s);
 const root = () => $('#ui');
 let app = null;
-let current = null; // { name, back, node }
+let current = null; // { name, back, node, redraw }
 const stack = [];
 
-export function initUI(a) { app = a; }
+export function initUI(a) {
+  app = a;
+  mountFlags({ en: t('lang.en'), sv: t('lang.sv') }, (l) => { audio.sfx('select'); app.setLang(l); });
+}
+// Build the current screen again, after a change of language.
+export function redraw() { current?.redraw?.(); }
 export function screenName() { return current?.name || null; }
 
 function btn(label, onclick, cls = '') {
@@ -28,7 +34,8 @@ export function show(name, node, back = null, opts = {}) {
   const r = root();
   if (!opts.keep) { r.innerHTML = ''; stack.length = 0; } else if (current) { current.node.classList.add('hidden'); stack.push(current); }
   r.append(node);
-  current = { name, node, back };
+  current = { name, node, back, redraw: opts.redraw };
+  showFlags(true);
   focusFirst(node);
 }
 
@@ -39,7 +46,7 @@ export function closeTop() {
   if (current) { current.node.classList.remove('hidden'); focusFirst(current.node); }
 }
 
-export function clear() { root().innerHTML = ''; current = null; stack.length = 0; }
+export function clear() { root().innerHTML = ''; current = null; stack.length = 0; showFlags(false); }
 
 function focusables(node = current?.node) {
   if (!node) return [];
@@ -200,11 +207,10 @@ export function titleScreen() {
     el('div', { class: 'title-menu' }, menu),
     el('div', { class: 'muted', style: { position: 'absolute', left: '1em', bottom: '0.8em', fontSize: '0.8em' }, text: `v${app.config.version || 'dev'} · ${t(`diff.${store.settings.difficulty}`)}` }),
   );
-  show('title', node, app.canQuit() ? () => app.quitToArcade() : null);
+  show('title', node, app.canQuit() ? () => app.quitToArcade() : null, { redraw: titleScreen });
 }
 
-export function charScreen(onPick) {
-  let sel = store.profile.raccoon || 'rocco';
+export function charScreen(onPick, sel = store.profile.raccoon || 'rocco') {
   const detail = el('div', { class: 'char-detail' });
   const renderDetail = () => {
     const p = PERSONA[sel];
@@ -227,7 +233,7 @@ export function charScreen(onPick) {
   const node = el('div', { class: 'screen dim' }, el('div', { class: 'panel wide' },
     el('h2', { text: t('chars.title') }), grid, detail,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.back'), () => titleScreen()), btn(t('chars.go'), go, 'primary'))));
-  show('chars', node, () => titleScreen());
+  show('chars', node, () => titleScreen(), { redraw: () => charScreen(onPick, sel) });
 }
 
 function badgeFor(L) {
@@ -258,7 +264,7 @@ export function mapScreen() {
   const node = el('div', { class: 'screen dim' }, el('div', { class: 'panel wide' },
     el('h2', { text: t('map.title') }), el('p', { class: 'muted', text: t('map.help') }), grid, info,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.back'), () => titleScreen()))));
-  show('map', node, () => titleScreen());
+  show('map', node, () => titleScreen(), { redraw: mapScreen });
 }
 
 export function briefScreen(L, run, onGo) {
@@ -269,7 +275,7 @@ export function briefScreen(L, run, onGo) {
     el('h2', { text: t(`level.${L.n}.title`) }), badgeFor(L),
     el('p', { text: t(`level.${L.n}.brief`) }), tips,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.menu'), () => app.quitToMenu()), btn(t('brief.go'), onGo, 'primary sel'))));
-  show('brief', node, () => app.quitToMenu());
+  show('brief', node, () => app.quitToMenu(), { redraw: () => briefScreen(L, run, onGo) });
 }
 
 export function pauseScreen() {
@@ -282,7 +288,7 @@ export function pauseScreen() {
       btn(t('menu.help'), () => helpScreen(true)),
       btn(t('pause.quit'), () => app.quitToMenu()),
       app.canQuit() ? btn(t('menu.quit'), () => app.quitToArcade()) : null)));
-  show('pause', node, () => app.resume());
+  show('pause', node, () => app.resume(), { redraw: pauseScreen });
 }
 
 export function resultsScreen(r) {
@@ -315,11 +321,11 @@ export function resultsScreen(r) {
     !r.win && !r.gameOver ? el('p', { class: 'muted', text: t('res.lives', { n: r.lives }) }) : null,
     r.gameOver ? el('p', { class: 'big', text: t('res.gameover') }) : null,
     el('div', { class: 'row' }, ...buttons, btn(t('ui.menu'), () => app.quitToMenu()))));
-  show('results', node, null);
+  show('results', node, null, { redraw: () => resultsScreen(r) });
 }
 
-export function nameScreen(run, onDone) {
-  const inp = el('input', { type: 'text', maxlength: 16, value: store.settings.playerName || '', 'aria-label': t('name.label'), autocomplete: 'off' });
+export function nameScreen(run, onDone, typed = store.settings.playerName || '') {
+  const inp = el('input', { type: 'text', maxlength: 16, value: typed, 'aria-label': t('name.label'), autocomplete: 'off' });
   const err = el('p', { class: 'muted' });
   const submit = async () => {
     const name = inp.value.trim();
@@ -335,7 +341,7 @@ export function nameScreen(run, onDone) {
     el('p', { class: 'big', style: { fontSize: '2em', fontWeight: 900, color: 'var(--accent)' }, text: fmtInt(run.score) }),
     el('p', { text: t('name.prompt') }), inp, err,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('name.skip'), () => onDone(null)), btn(t('name.submit'), submit, 'primary'))));
-  show('name', node, () => onDone(null));
+  show('name', node, () => onDone(null), { redraw: () => nameScreen(run, onDone, inp.value) });
   if (input.lastDevice !== 'gamepad') setTimeout(() => inp.focus(), 50);
 }
 
@@ -346,7 +352,7 @@ export async function topScreen(highlight, diff) {
   const node = el('div', { class: 'screen dim' }, el('div', { class: 'panel wide' },
     el('h2', { text: t('top.title') }), tabs, body,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.back'), () => titleScreen(), 'primary'))));
-  show('top', node, () => titleScreen());
+  show('top', node, () => titleScreen(), { redraw: () => topScreen(highlight, diff) });
   const list = await app.fetchScores(diff);
   body.innerHTML = '';
   if (!list.length) { body.append(el('p', { class: 'muted', text: t('top.empty') })); return; }
@@ -370,7 +376,7 @@ export function settingsScreen(fromPause = false, tab = 'game') {
   let body;
   if (tab === 'game') {
     body = el('div', { class: 'form' },
-      ...field(t('set.lang'), select(S.lang, LANGS.map((l) => [l, t(`lang.${l}`)]), async (v) => { S.lang = v; store.saveSettings(); await app.setLang(v); settingsScreen(fromPause, tab); })),
+      ...field(t('set.lang'), select(getLang(), LANGS.map((l) => [l, t(`lang.${l}`)]), (v) => { app.setLang(v); })),
       ...field(t('set.diff'), select(S.difficulty, DIFF_ORDER.map((d) => [d, `${t(`diff.${d}`)} (×${DIFFICULTIES[d].mul})`]), (v) => { S.difficulty = v; })),
       ...field(t('set.subtitles'), check(S.subtitles, (v) => { S.subtitles = v; })),
       ...field(t('set.name'), (() => { const i = el('input', { type: 'text', maxlength: 16, value: S.playerName || '' }); i.addEventListener('change', () => { S.playerName = i.value.trim(); save(); }); return i; })()),
@@ -427,7 +433,7 @@ export function settingsScreen(fromPause = false, tab = 'game') {
   const node = el('div', { class: 'screen dim' }, el('div', { class: 'panel wide' },
     el('h2', { text: t('menu.settings') }), tabs, body,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.back'), back, 'primary'))));
-  show('settings', node, back);
+  show('settings', node, back, { redraw: () => settingsScreen(fromPause, tab) });
 }
 
 export function helpScreen(fromPause = false, tab = 'controls') {
@@ -453,5 +459,5 @@ export function helpScreen(fromPause = false, tab = 'controls') {
   const node = el('div', { class: 'screen dim' }, el('div', { class: 'panel wide' },
     el('h2', { text: t('menu.help') }), tabs, body,
     el('div', { class: 'row', style: { marginTop: '1em' } }, btn(t('ui.back'), back, 'primary'))));
-  show('help', node, back);
+  show('help', node, back, { redraw: () => helpScreen(fromPause, tab) });
 }

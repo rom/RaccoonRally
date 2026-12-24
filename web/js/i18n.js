@@ -5,6 +5,15 @@ const dicts = {};
 let lang = 'en';
 export const LANGS = ['en', 'sv'];
 
+// The first of the browser's languages that the game has; else the server's default.
+export function browserLang(fallback) {
+  for (const l of navigator.languages || [navigator.language || '']) {
+    const c = l.slice(0, 2).toLowerCase();
+    if (LANGS.includes(c)) return c;
+  }
+  return fallback || 'en';
+}
+
 export async function loadLang(l) {
   if (!LANGS.includes(l)) l = 'en';
   for (const x of new Set(['en', l])) {
