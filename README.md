@@ -36,7 +36,7 @@ Raccoon Rally is a browser game served by a single, hardened Go binary. Everythi
 - **Top 10 list** per difficulty, stored by the server.
 - **Demo mode:** the raccoons play by themselves when the title screen is left alone.
 - **Built-in and online help.**
-- **English and Swedish.**
+- **English and Swedish:** follows the browser, or pick a flag in the top right corner.
 - **Settings:** key rebinding, colour themes and an accent colour, graphics quality, screen shake, reduced flashing, touch controls, volumes and fullscreen.
 - **Keyboard, gamepad and touch controls.** Responsive from phones and tablets up to 4K TVs.
 - **Arcade Launcher integration:** starts from [Arcade Launcher](https://github.com/rom/arcadelauncher) and exits cleanly back to it.

@@ -3,7 +3,7 @@
 // mode, pausing, scoring and the hand-over back to the Arcade Launcher.
 
 import { clamp, rng, lerp } from './util.js';
-import { loadLang, t } from './i18n.js';
+import { loadLang, browserLang, t } from './i18n.js';
 import { store, keyLabel } from './settings.js';
 import { input, BotInput } from './input.js';
 import { audio, musicFor } from './audio.js';
@@ -132,7 +132,7 @@ const app = {
     resize();
     this.updateTouch();
   },
-  async setLang(l) { await loadLang(l); ui.buildHud(); },
+  async setLang(l) { store.settings.lang = l; store.saveSettings(); await loadLang(l); ui.buildHud(); if (game.scene) ui.updateHud(game.scene.hud(), game); ui.redraw(); },
   updateTouch() {
     const S = store.settings;
     const coarse = matchMedia('(pointer: coarse)').matches || input.lastDevice === 'touch';
@@ -443,7 +443,7 @@ async function boot() {
   if (params.get('difficulty') && DIFF_ORDER.includes(params.get('difficulty'))) store.settings.difficulty = params.get('difficulty');
   if (cfg.unlockAll) store.profile.unlocked = 40;
   else if (cfg.startLevel > 1) store.profile.unlocked = Math.max(store.profile.unlocked || 1, Math.min(40, cfg.startLevel | 0));
-  await loadLang(store.settings.lang);
+  await loadLang(store.settings.lang || browserLang(cfg.defaultLanguage));
   input.attach();
   app.applySettings();
   ui.initUI(app);
